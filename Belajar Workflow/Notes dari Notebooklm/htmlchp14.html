@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard Anatomi Audit - PT Mitra Utama Niaga</title>
+  <style>
+    :root {
+      --bg-color: #0b0f19;
+      --card-bg: #151d2a;
+      --border-color: #2a364f;
+      --accent-cyan: #06b6d4;
+      --accent-orange: #f97316;
+      --accent-red: #ef4444;
+      --accent-green: #10b981;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+    }
+    body {
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      margin: 0;
+      padding: 24px;
+      display: flex;
+      justify-content: center;
+    }
+    .container {
+      width: 100%;
+      max-width: 1100px;
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5);
+      padding: 24px;
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 16px;
+      margin-bottom: 20px;
+    }
+    .title {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      color: var(--accent-cyan);
+    }
+    .subtitle {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+    .badge {
+      background: rgba(6, 182, 212, 0.1);
+      border: 1px solid var(--accent-cyan);
+      color: var(--accent-cyan);
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-family: monospace;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 340px;
+      gap: 20px;
+    }
+    .viewport {
+      background: #080c14;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      position: relative;
+      overflow: hidden;
+      min-height: 420px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .controls-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .card {
+      background: #111827;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 16px;
+    }
+    .card-title {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+      font-weight: 600;
+    }
+    .btn-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .btn {
+      background: #1e293b;
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      padding: 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 11px;
+      font-weight: 600;
+      transition: all 0.2s;
+      text-align: left;
+    }
+    .btn:hover {
+      background: #334155;
+      border-color: var(--accent-cyan);
+    }
+    .btn.active {
+      background: rgba(6, 182, 212, 0.15);
+      border-color: var(--accent-cyan);
+      color: var(--accent-cyan);
+    }
+    .slider-group {
+      margin-top: 14px;
+    }
+    .slider-group label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent-cyan);
+    }
+    .telemetry {
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 12px;
+      line-height: 1.6;
+      color: #38bdf8;
+      background: #040711;
+      padding: 12px;
+      border-radius: 6px;
+      border: 1px dashed #0284c7;
+    }
+    .metric-row {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+    .metric-val {
+      font-weight: bold;
+    }
+    .text-danger { color: var(--accent-red); }
+    .text-success { color: var(--accent-green); }
+    .text-warning { color: var(--accent-orange); }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <div class="header">
+    <div>
+      <div class="title">FIG 01: SALES CYCLE VERIFICATION RIG</div>
+      <div class="subtitle">KAP Saudara & Rekan | Klien: PT Mitra Utama Niaga (Audit Periode 2023)</div>
+    </div>
+    <div class="badge">Arens Ch.14 Simulator</div>
+  </div>
+
+  <div class="grid">
+    <!-- Visual Isometric SVG Viewport -->
+    <div class="viewport">
+      <svg id="rigSvg" width="600" height="400" viewBox="0 0 600 400">
+        <!-- Isometric Base Bed -->
+        <polygon points="100,280 300,370 500,280 300,190" fill="#1e293b" stroke="#334155" stroke-width="2"/>
+        <polygon points="100,280 300,370 300,385 100,295" fill="#0f172a" stroke="#334155"/>
+        <polygon points="300,370 500,280 500,295 300,385" fill="#1e293b" stroke="#334155"/>
+        
+        <!-- Grid lines on base -->
+        <path d="M 150,257 L 350,347 M 200,235 L 400,325 M 250,212 L 450,302" stroke="#334155" stroke-width="1" stroke-dasharray="3,3"/>
+        <path d="M 250,347 L 450,257 M 200,325 L 400,235 M 150,302 L 350,212" stroke="#334155" stroke-width="1" stroke-dasharray="3,3"/>
+
+        <!-- 1. Conveyor Feed Rail -->
+        <g id="partConveyor">
+          <path d="M 140,250 L 220,286" stroke="#06b6d4" stroke-width="6" stroke-linecap="round"/>
+          <rect x="150" y="235" width="25" height="15" rx="2" fill="#0284c7" transform="rotate(24, 150, 235)" />
+          <text x="145" y="225" fill="#94a3b8" font-size="10" font-family="monospace">1. Conveyor SO/BL</text>
+        </g>
+
+        <!-- 2. Vouching Plunger Gantry -->
+        <g id="partPlunger">
+          <line x1="300" y1="120" x2="300" y2="250" stroke="#f97316" stroke-width="4"/>
+          <!-- Moveable Plunger Head -->
+          <g id="plungerHead" transform="translate(0, 0)">
+            <rect x="275" y="150" width="50" height="20" rx="3" fill="#ea580c" stroke="#ffedd5" stroke-width="1"/>
+            <polygon points="290,170 310,170 300,185" fill="#f97316"/>
+          </g>
+          <text x="240" y="110" fill="#f97316" font-size="10" font-family="monospace">2. Vouching Plunger (Occurrence)</text>
+        </g>
+
+        <!-- 3. Tracer Needle Rail -->
+        <g id="partTracer">
+          <line x1="200" y1="290" x2="200" y2="180" stroke="#10b981" stroke-width="2" stroke-dasharray="4,2"/>
+          <circle id="tracerDot" cx="200" cy="235" r="5" fill="#10b981"/>
+          <text x="130" y="175" fill="#10b981" font-size="10" font-family="monospace">3. Tracer Rail (Completeness)</text>
+        </g>
+
+        <!-- 4. Price Caliper -->
+        <g id="partCaliper">
+          <circle cx="400" cy="245" r="22" fill="#1e293b" stroke="#eab308" stroke-width="3"/>
+          <line x1="400" y1="245" x2="415" y2="235" stroke="#eab308" stroke-width="2"/>
+          <text x="370" y="285" fill="#eab308" font-size="10" font-family="monospace">4. Price Caliper (Accuracy)</text>
+        </g>
+
+        <!-- 5. Telemetry Chamber -->
+        <g id="partChamber">
+          <polygon points="420,200 470,222 470,180 420,158" fill="rgba(6, 182, 212, 0.2)" stroke="#06b6d4" stroke-width="1"/>
+          <circle id="chamberStatus" cx="445" cy="190" r="6" fill="#ef4444"/>
+          <text x="420" y="150" fill="#06b6d4" font-size="10" font-family="monospace">5. Telemetry Chamber</text>
+        </g>
+      </svg>
+    </div>
+
+    <!-- Controls & Readout Panel -->
+    <div class="controls-panel">
+      <!-- Anomaly Selector -->
+      <div class="card">
+        <div class="card-title">Pilih Test Anomali (Arens Ch.14)</div>
+        <div class="btn-group">
+          <button class="btn active" onclick="setAnomaly(1)">Anomali 1: Occurrence</button>
+          <button class="btn" onclick="setAnomaly(2)">Anomali 2: Completeness</button>
+          <button class="btn" onclick="setAnomaly(3)">Anomali 3: Accuracy</button>
+          <button class="btn" onclick="setAnomaly(4)">Anomali 4: Cutoff</button>
+        </div>
+
+        <div class="slider-group">
+          <label><span>Plunger Position (Vouching Depth):</span><span id="sliderVal">0mm</span></label>
+          <input type="range" id="plungerSlider" min="0" max="40" value="0" oninput="updatePlunger(this.value)">
+        </div>
+      </div>
+
+      <!-- Live Telemetry Panel -->
+      <div class="card">
+        <div class="card-title">Live Telemetry & AJE Readout</div>
+        <div class="telemetry">
+          <div class="metric-row">
+            <span>TARGET:</span>
+            <span id="teleTarget" class="metric-val">INV-23-1103</span>
+          </div>
+          <div class="metric-row">
+            <span>PELANGGAN:</span>
+            <span id="teleClient">PT Sentosa Abadi</span>
+          </div>
+          <div class="metric-row">
+            <span>AUDIT OBJECTIVE:</span>
+            <span id="teleObj" class="text-warning">Occurrence Violation</span>
+          </div>
+          <div class="metric-row">
+            <span>NILAI TRANSAKSI:</span>
+            <span id="teleVal" class="text-danger">Rp 600.000.000</span>
+          </div>
+          <hr style="border-color: #0284c7; margin: 8px 0;">
+          <div style="font-size: 11px; color: #94a3b8; margin-bottom: 4px;">REKOMENDASI AJE:</div>
+          <div id="teleAje" style="color: #a5f3fc; font-size: 11px;">
+            Dr. Penjualan Rp 600M<br>
+            Cr. Piutang Usaha Rp 600M
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const anomalyData = {
+    1: {
+      target: "INV-23-1103",
+      client: "PT Sentosa Abadi",
+      objective: "Occurrence (Faktur Fiktif)",
+      value: "Rp 600.000.000",
+      aje: "Dr. Penjualan Rp 600.000.000<br>&nbsp;&nbsp;Cr. Piutang Usaha (PT Sentosa) Rp 600.000.000",
+      statusColor: "#ef4444"
+    },
+    2: {
+      target: "BL-2023-0882",
+      client: "PT Eka Perkasa",
+      objective: "Completeness (Unbilled)",
+      value: "Rp 187.500.000",
+      aje: "Dr. Piutang Usaha (PT Eka) Rp 187.500.000<br>&nbsp;&nbsp;Cr. Penjualan Rp 187.500.000",
+      statusColor: "#f97316"
+    },
+    3: {
+      target: "INV-23-1104",
+      client: "PT Mitra Teknindo",
+      objective: "Accuracy (Price Variance)",
+      value: "Rp 24.000.000",
+      aje: "Dr. Penjualan Rp 24.000.000<br>&nbsp;&nbsp;Cr. Piutang Usaha (PT Mitra Tek) Rp 24.000.000",
+      statusColor: "#eab308"
+    },
+    4: {
+      target: "BL-2023-0892",
+      client: "PT Bintang Jaya",
+      objective: "Timing / Cutoff Shift",
+      value: "Rp 375.000.000",
+      aje: "Dr. Piutang Usaha (PT Bintang) Rp 375.000.000<br>&nbsp;&nbsp;Cr. Penjualan Rp 375.000.000",
+      statusColor: "#06b6d4"
+    }
+  };
+
+  function setAnomaly(id) {
+    const buttons = document.querySelectorAll('.btn');
+    buttons.forEach((btn, idx) => {
+      btn.classList.toggle('active', idx === id - 1);
+    });
+
+    const data = anomalyData[id];
+    document.getElementById('teleTarget').innerText = data.target;
+    document.getElementById('teleClient').innerText = data.client;
+    document.getElementById('teleObj').innerText = data.objective;
+    document.getElementById('teleVal').innerText = data.value;
+    document.getElementById('teleAje').innerHTML = data.aje;
+    document.getElementById('chamberStatus').setAttribute('fill', data.statusColor);
+  }
+
+  function updatePlunger(val) {
+    document.getElementById('sliderVal').innerText = val + 'mm';
+    const plungerHead = document.getElementById('plungerHead');
+    plungerHead.setAttribute('transform', `translate(0, ${val})`);
+  }
+</script>
+
+</body>
+</html>
