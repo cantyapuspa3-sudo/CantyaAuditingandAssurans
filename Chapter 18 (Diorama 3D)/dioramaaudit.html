@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3D Audit Investigation Diorama - KAP Saudara & Rekan</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+        }
+        body, html {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: #0d0e12;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: #e0e0e0;
+        }
+        #webgl-container {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+        /* UI Overlay Header */
+        #ui-header {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            z-index: 10;
+            pointer-events: none;
+        }
+        #ui-header h1 {
+            font-size: 20px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: #f5f5f5;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.8);
+        }
+        #ui-header p {
+            font-size: 13px;
+            color: #8a8d9b;
+            margin-top: 4px;
+        }
+        /* Instructions Overlay */
+        #instructions {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 10;
+            background: rgba(18, 20, 26, 0.75);
+            backdrop-filter: blur(8px);
+            padding: 10px 24px;
+            border-radius: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            font-size: 12px;
+            letter-spacing: 1px;
+            color: #a0a5b5;
+            pointer-events: none;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+        /* Interactive Inspection Modal */
+        #audit-modal {
+            position: absolute;
+            top: 50%;
+            right: 40px;
+            transform: translateY(-50%) scale(0.9);
+            width: 360px;
+            background: rgba(15, 17, 23, 0.92);
+            backdrop-filter: blur(12px);
+            border: 1px solid #d32f2f;
+            border-radius: 8px;
+            padding: 24px;
+            z-index: 20;
+            box-shadow: 0 20px 50px rgba(211, 47, 47, 0.25);
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        #audit-modal.active {
+            opacity: 1;
+            pointer-events: auto;
+            transform: translateY(-50%) scale(1);
+        }
+        #audit-modal h2 {
+            color: #ff5252;
+            font-size: 18px;
+            border-bottom: 1px solid rgba(255,82,82,0.2);
+            padding-bottom: 8px;
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        #audit-modal .badge {
+            background: #d32f2f;
+            color: #fff;
+            font-size: 10px;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+        #audit-modal p {
+            font-size: 13px;
+            line-height: 1.6;
+            color: #c0c5d5;
+            margin-bottom: 12px;
+        }
+        #audit-modal .meta {
+            background: rgba(255,255,255,0.04);
+            padding: 10px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-family: monospace;
+            color: #90a4ae;
+            margin-bottom: 16px;
+        }
+        #close-modal {
+            background: #2a2d3d;
+            color: #fff;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            width: 100%;
+            font-weight: 600;
+            transition: background 0.2s;
+        }
+        #close-modal:hover {
+            background: #3a3f55;
+        }
+    </style>
+
+    <!-- Three.js & OrbitControls via CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+</head>
+<body>
+
+    <div id="ui-header">
+        <h1>Simulasi Diorama Audit 3D</h1>
+        <p>PT Mitra Utama Niaga — Periode 31 Desember 2023</p>
+    </div>
+
+    <div id="instructions">
+        Gunakan Mouse (Klik & Drag) untuk Rotasi | Scroll untuk Zoom | Klik Faktur "REJECTED"
+    </div>
+
+    <!-- Modal Temuan Audit -->
+    <div id="audit-modal">
+        <h2>
+            FAKTUR INV-23-1103
+            <span class="badge">REJECTED</span>
+        </h2>
+        <div class="meta">
+            Klien: PT Mitra Utama Niaga<br>
+            Debitur: PT Sentosa Abadi<br>
+            Nilai: Rp 600.000.000<br>
+            Asersi Violasi: Keberadaan (Occurrence)
+        </div>
+        <p>
+            <strong>Hasil Konfirmasi Positif:</strong> Pihak PT Sentosa Abadi secara tegas menolak saldo piutang dan menyatakan tidak pernah menerbitkan pesanan maupun menerima pengiriman barang terkait faktur ini.
+        </p>
+        <p>
+            <strong>Tindakan Audit:</strong> Diterbitkan <em>Audit Adjusting Journal Entry (AJE 1)</em> untuk mengeliminasi Penjualan Bersih dan Piutang Usaha Fiktif sebesar Rp 600.000.000.
+        </p>
+        <button id="close-modal">Tutup Detail Investigasi</button>
+    </div>
+
+    <div id="webgl-container"></div>
+
+    <script>
+        // --- 1. SETUP SCENE, CAMERA, RENDERER ---
+        const container = document.getElementById('webgl-container');
+        const scene = new THREE.Scene();
+        scene.background = new THREE.Color(0x0c0d12);
+        scene.fog = new THREE.FogExp2(0x0c0d12, 0.08);
+
+        const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 100);
+        camera.position.set(0, 3.8, 5.5);
+
+        const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "highPerformance" });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        renderer.shadowMap.enabled = true;
+        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        renderer.toneMappingExposure = 1.0;
+        container.appendChild(renderer.domElement);
+
+        const controls = new THREE.OrbitControls(camera, renderer.domElement);
+        controls.enableDamping = true;
+        controls.dampingFactor = 0.05;
+        controls.maxPolarAngle = Math.PI / 2 - 0.05; // Prevent camera going under floor
+        controls.minDistance = 2;
+        controls.maxDistance = 10;
+        controls.target.set(0, 1.2, 0);
+
+        // --- 2. LIGHTING (CINEMATIC SPOTLIGHT & AMBIENT) ---
+        const ambientLight = new THREE.AmbientLight(0x1a1c29, 0.6);
+        scene.add(ambientLight);
+
+        // Warm Desk Lamp Light
+        const deskLamp = new THREE.PointLight(0xffb74d, 1.2, 5);
+        deskLamp.position.set(-1.2, 2.2, 0.2);
+        deskLamp.castShadow = true;
+        deskLamp.shadow.mapSize.width = 1024;
+        deskLamp.shadow.mapSize.height = 1024;
+        scene.add(deskLamp);
+
+        // Dramatic Spotlight on REJECTED Invoice
+        const spotlight = new THREE.SpotLight(0xfff5e6, 4.5);
+        spotlight.position.set(0.8, 4.5, 1.5);
+        spotlight.angle = Math.PI / 8;
+        spotlight.penumbra = 0.4;
+        spotlight.decay = 1.5;
+        spotlight.distance = 10;
+        spotlight.castShadow = true;
+        spotlight.shadow.mapSize.width = 2048;
+        spotlight.shadow.mapSize.height = 2048;
+        scene.add(spotlight);
+
+        const spotTarget = new THREE.Object3D();
+        spotTarget.position.set(0.1, 1.02, 0.3);
+        scene.add(spotTarget);
+        spotlight.target = spotTarget;
+
+        // --- 3. PROCEDURAL TEXTURES & MATERIALS ---
+        // Dark Charcoal Wall & Floor Materials
+        const darkWallMat = new THREE.MeshStandardMaterial({ color: 0x161820, roughness: 0.85 });
+        const floorMat = new THREE.MeshStandardMaterial({ color: 0x0a0b0e, roughness: 0.6, metalness: 0.2 });
+        const deskWoodMat = new THREE.MeshStandardMaterial({ color: 0x2c1d11, roughness: 0.5, metalness: 0.1 });
+        const paperMat = new THREE.MeshStandardMaterial({ color: 0xdedede, roughness: 0.9 });
+        const pinMat = new THREE.MeshStandardMaterial({ color: 0xd32f2f, roughness: 0.3, metalness: 0.8 });
+
+        // Generate Dynamic Texture for "REJECTED" Invoice
+        function createInvoiceTexture() {
+            const canvas = document.createElement('canvas');
+            canvas.width = 512;
+            canvas.height = 512;
+            const ctx = canvas.getContext('2d');
+
+            ctx.fillStyle = '#f4f1ea';
+            ctx.fillRect(0, 0, 512, 512);
+
+            // Document Header
+            ctx.fillStyle = '#222';
+            ctx.font = 'Bold 22px Courier New';
+            ctx.fillText('PT MITRA UTAMA NIAGA', 40, 50);
+            ctx.font = '14px Courier New';
+            ctx.fillText('FAKTUR PENJUALAN: INV-23-1103', 40, 75);
+            ctx.fillText('Tanggal: 28 Desember 2023', 40, 95);
+
+            ctx.strokeStyle = '#888';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(40, 110);
+            ctx.lineTo(470, 110);
+            ctx.stroke();
+
+            // Invoice Content Lines
+            ctx.fillStyle = '#444';
+            ctx.font = '13px Courier New';
+            ctx.fillText('Kepada Yth: PT Sentosa Abadi', 40, 140);
+            ctx.fillText('Deskripsi: Penjualan Barang Elektronik', 40, 170);
+            ctx.fillText('Total Tagihan: Rp 600.000.000,-', 40, 200);
+
+            // Mock lines
+            for(let i=0; i<5; i++) {
+                ctx.fillRect(40, 240 + (i*25), 430, 8);
+            }
+
+            // Red Stamp "REJECTED"
+            ctx.save();
+            ctx.translate(256, 360);
+            ctx.rotate(-0.25);
+            ctx.strokeStyle = '#d32f2f';
+            ctx.lineWidth = 8;
+            ctx.strokeRect(-140, -40, 280, 80);
+
+            ctx.fillStyle = '#d32f2f';
+            ctx.font = 'Bold 42px Arial';
+            ctx.textAlign = 'center';
+            ctx.fillText('REJECTED', 0, 12);
+            ctx.restore();
+
+            return new THREE.CanvasTexture(canvas);
+        }
+
+        const invoiceTexture = createInvoiceTexture();
+        const invoiceMat = new THREE.MeshStandardMaterial({
+            map: invoiceTexture,
+            roughness: 0.7
+        });
+
+        // --- 4. CONSTRUCT ENVIRONMENT & OBJECTS ---
+        // Floor
+        const floor = new THREE.Mesh(new THREE.PlaneGeometry(20, 20), floorMat);
+        floor.rotation.x = -Math.PI / 2;
+        floor.receiveShadow = true;
+        scene.add(floor);
+
+        // Back Wall
+        const backWall = new THREE.Mesh(new THREE.PlaneGeometry(20, 10), darkWallMat);
+        backWall.position.set(0, 5, -4);
+        backWall.receiveShadow = true;
+        scene.add(backWall);
+
+        // Auditor Desk
+        const deskGroup = new THREE.Group();
+        const deskTop = new THREE.Mesh(new THREE.BoxGeometry(4.2, 0.12, 2.2), deskWoodMat);
+        deskTop.position.set(0, 1.0, 0);
+        deskTop.castShadow = true;
+        deskTop.receiveShadow = true;
+        deskGroup.add(deskTop);
+
+        // Desk Legs
+        const legGeo = new THREE.BoxGeometry(0.12, 1.0, 0.12);
+        const legPositions = [
+            [-1.9, 0.5, -0.9], [1.9, 0.5, -0.9],
+            [-1.9, 0.5, 0.9], [1.9, 0.5, 0.9]
+        ];
+        legPositions.forEach(pos => {
+            const leg = new THREE.Mesh(legGeo, deskWoodMat);
+            leg.position.set(...pos);
+            leg.castShadow = true;
+            deskGroup.add(leg);
+        });
+        scene.add(deskGroup);
+
+        // Evidence Wall Board (Corkboard/Slate behind desk)
+        const boardGeo = new THREE.BoxGeometry(3.5, 2.0, 0.05);
+        const boardMat = new THREE.MeshStandardMaterial({ color: 0x1f222e, roughness: 0.9 });
+        const board = new THREE.Mesh(boardGeo, boardMat);
+        board.position.set(0, 2.8, -3.9);
+        board.castShadow = true;
+        board.receiveShadow = true;
+        scene.add(board);
+
+        // Red Line Connections (Investigation Board Pins & Red Strings)
+        const pinPositions = [
+            new THREE.Vector3(-1.2, 3.2, -3.85),
+            new THREE.Vector3(-0.2, 3.4, -3.85),
+            new THREE.Vector3(1.1, 3.1, -3.85),
+            new THREE.Vector3(0.4, 2.3, -3.85),
+            new THREE.Vector3(-0.9, 2.2, -3.85)
+        ];
+
+        pinPositions.forEach(pos => {
+            const pin = new THREE.Mesh(new THREE.SphereGeometry(0.03, 16, 16), pinMat);
+            pin.position.copy(pos);
+            scene.add(pin);
+
+            // Small evidence card behind pin
+            const card = new THREE.Mesh(new THREE.PlaneGeometry(0.35, 0.25), paperMat);
+            card.position.set(pos.x, pos.y - 0.15, pos.z - 0.01);
+            scene.add(card);
+        });
+
+        // Draw Red Lines connecting pins
+        const lineMat = new THREE.LineBasicMaterial({ color: 0xe53935, linewidth: 2 });
+        const lineGeo = new THREE.BufferGeometry().setFromPoints([
+            pinPositions, pinPositions[2],
+            pinPositions[2], pinPositions[3],
+            pinPositions, pinPositions[4],
+            pinPositions[4], pinPositions[3],
+            pinPositions[3], pinPositions[5]
+        ]);
+        const redStrings = new THREE.LineSegments(lineGeo, lineMat);
+        scene.add(redStrings);
+
+        // Interactive "REJECTED" Invoice
+        const invoiceMesh = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.65), invoiceMat);
+        invoiceMesh.rotation.x = -Math.PI / 2;
+        invoiceMesh.rotation.z = 0.15;
+        invoiceMesh.position.set(0.1, 1.065, 0.3);
+        invoiceMesh.castShadow = true;
+        invoiceMesh.receiveShadow = true;
+        invoiceMesh.userData = { interactive: true, name: 'rejected_invoice' };
+        scene.add(invoiceMesh);
+
+        // Stacked Financial Statements & Documents on Desk
+        for (let i = 0; i < 12; i++) {
+            const docMesh = new THREE.Mesh(new THREE.PlaneGeometry(0.48, 0.62), paperMat);
+            docMesh.rotation.x = -Math.PI / 2;
+            docMesh.rotation.z = (Math.random() - 0.5) * 0.8;
+            
+            // Scatter around desk
+            const posX = (Math.random() - 0.5) * 2.8;
+            const posZ = (Math.random() - 0.5) * 1.2;
+            const posY = 1.06 + (i * 0.002); // Stack height
+            
+            docMesh.position.set(posX, posY, posZ);
+            docMesh.castShadow = true;
+            docMesh.receiveShadow = true;
+            scene.add(docMesh);
+        }
+
+        // Audit Binder / Ledger Books
+        const binderMat = new THREE.MeshStandardMaterial({ color: 0x1565c0, roughness: 0.4 });
+        const binder = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.12, 0.8), binderMat);
+        binder.position.set(-1.2, 1.12, -0.4);
+        binder.rotation.y = 0.2;
+        binder.castShadow = true;
+        binder.receiveShadow = true;
+        scene.add(binder);
+
+        const binder2 = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.1, 0.8), new THREE.MeshStandardMaterial({ color: 0x2e7d32 }));
+        binder2.position.set(-1.18, 1.23, -0.38);
+        binder2.rotation.y = -0.05;
+        binder2.castShadow = true;
+        scene.add(binder2);
+
+        // --- 5. INTERACTION (RAYCASTING) ---
+        const raycaster = new THREE.Raycaster();
+        const mouse = new THREE.Vector2();
+        const modal = document.getElementById('audit-modal');
+        const closeModalBtn = document.getElementById('close-modal');
+
+        window.addEventListener('click', (event) => {
+            // Calculate mouse position in normalized device coordinates
+            mouse.x = (event.clientX / window.innerWidth) * 2 - 1;
+            mouse.y = -(event.clientY / window.innerHeight) * 2 + 1;
+
+            raycaster.setFromCamera(mouse, camera);
+            const intersects = raycaster.intersectObjects(scene.children);
+
+            let hitInvoice = false;
+            for (let i = 0; i < intersects.length; i++) {
+                if (intersects[i].object.userData && intersects[i].object.userData.name === 'rejected_invoice') {
+                    hitInvoice = true;
+                    break;
+                }
+            }
+
+            if (hitInvoice) {
+                modal.classList.add('active');
+                // Focus Camera smoothly onto the invoice
+                gsapCameraFocus(new THREE.Vector3(0.1, 1.06, 0.3));
+            }
+        });
+
+        closeModalBtn.addEventListener('click', () => {
+            modal.classList.remove('active');
+            // Reset Camera
+            gsapCameraReset();
+        });
+
+        // Simple Camera Transition Helpers
+        function gsapCameraFocus(targetPos) {
+            controls.target.copy(targetPos);
+        }
+
+        function gsapCameraReset() {
+            controls.target.set(0, 1.2, 0);
+        }
+
+        // Hover Effect Cursor
+        window.addEventListener('mousemove', (event) => {
+            mouse.x = (event.clientX / window.innerWidth) * 2 - 1;
+            mouse.y = -(event.clientY / window.innerHeight) * 2 + 1;
+
+            raycaster.setFromCamera(mouse, camera);
+            const intersects = raycaster.intersectObjects(scene.children);
+
+            let hovered = false;
+            for (let i = 0; i < intersects.length; i++) {
+                if (intersects[i].object.userData && intersects[i].object.userData.name === 'rejected_invoice') {
+                    hovered = true;
+                    break;
+                }
+            }
+            document.body.style.cursor = hovered ? 'pointer' : 'default';
+        });
+
+        // --- 6. WINDOW RESIZE HANDLER ---
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        // --- 7. ANIMATION LOOP ---
+        function animate() {
+            requestAnimationFrame(animate);
+            controls.update();
+
+            // Subtle floating light effect for dramatic ambiance
+            const time = Date.now() * 0.001;
+            spotlight.position.x = 0.8 + Math.sin(time * 0.5) * 0.05;
+
+            renderer.render(scene, camera);
+        }
+
+        animate();
+    </script>
+</body>
+</html>

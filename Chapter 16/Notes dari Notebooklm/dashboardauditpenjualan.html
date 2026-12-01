@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Arens Chapter 16 - A/R Balance Testing Rig & Living Book</title>
+  <style>
+    :root {
+      --bg-dark: #0a0e17;
+      --card-bg: #131b2a;
+      --card-border: #233148;
+      --paper-cream: #fbf9f4;
+      --ink-dark: #0f172a;
+      --ink-muted: #64748b;
+      --accent-cyan: #06b6d4;
+      --accent-orange: #f97316;
+      --accent-emerald: #10b981;
+      --accent-rose: #f43f5e;
+      --accent-amber: #f59e0b;
+      --shadow-deep: rgba(0, 0, 0, 0.4);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background-color: var(--bg-dark);
+      color: #f8fafc;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px;
+    }
+
+    .header-bar {
+      width: 100%;
+      max-width: 1200px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      padding: 14px 24px;
+      border-radius: 12px;
+      margin-bottom: 20px;
+      box-shadow: 0 10px 25px var(--shadow-deep);
+    }
+
+    .header-bar h1 {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--accent-cyan);
+      letter-spacing: 0.5px;
+    }
+
+    .header-bar .tag {
+      background: rgba(6, 182, 212, 0.12);
+      border: 1px solid var(--accent-cyan);
+      color: var(--accent-cyan);
+      font-size: 11px;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-family: monospace;
+    }
+
+    /* Grid Layout: Left is Theory / Living Book, Right is Rig Simulator */
+    .workbench-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 22px;
+      width: 100%;
+      max-width: 1200px;
+      height: 720px;
+    }
+
+    /* Left Panel: Book Page Style */
+    .book-page {
+      background: var(--paper-cream);
+      color: var(--ink-dark);
+      border-radius: 12px;
+      border: 2px solid #e2d9c8;
+      box-shadow: 0 20px 40px var(--shadow-deep);
+      padding: 28px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+    }
+
+    .book-page::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 8px;
+      background: linear-gradient(90deg, rgba(0,0,0,0.15), transparent);
+    }
+
+    .chap-badge {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+      color: #0284c7;
+      margin-bottom: 6px;
+    }
+
+    .chap-title {
+      font-size: 20px;
+      font-weight: 800;
+      line-height: 1.3;
+      margin-bottom: 14px;
+      color: #0f172a;
+    }
+
+    p {
+      font-size: 12.5px;
+      line-height: 1.65;
+      margin-bottom: 12px;
+      color: #1e293b;
+    }
+
+    .sticky-note {
+      background: #fef08a;
+      color: #713f12;
+      border-left: 4px solid #ca8a04;
+      padding: 12px;
+      border-radius: 6px;
+      font-size: 12px;
+      line-height: 1.5;
+      margin: 14px 0;
+      box-shadow: 2px 4px 8px rgba(0,0,0,0.06);
+    }
+
+    .flap-card {
+      background: #e2e8f0;
+      border-radius: 8px;
+      overflow: hidden;
+      margin: 14px 0;
+      border: 1px solid #cbd5e1;
+    }
+
+    .flap-head {
+      background: #cbd5e1;
+      padding: 10px 14px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: #0f172a;
+    }
+
+    .flap-head:hover { background: #94a3b8; color: #fff; }
+
+    .flap-body {
+      max-height: 0;
+      overflow: hidden;
+      background: #ffffff;
+      transition: max-height 0.4s ease, padding 0.3s;
+      padding: 0 14px;
+      font-size: 12px;
+      line-height: 1.55;
+      color: #1e293b;
+    }
+
+    .flap-card.open .flap-body {
+      max-height: 250px;
+      padding: 12px 14px;
+    }
+
+    /* Right Panel: Isometric Engineering Rig */
+    .rig-panel {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      box-shadow: 0 20px 40px var(--shadow-deep);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow-y: auto;
+    }
+
+    .rig-viewport {
+      background: #070b12;
+      border: 1px solid #1c2738;
+      border-radius: 8px;
+      height: 250px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      margin-bottom: 14px;
+    }
+
+    .section-title {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--accent-cyan);
+      margin-bottom: 8px;
+    }
+
+    /* Simulation Controls */
+    .ctrl-box {
+      background: #0d1522;
+      border: 1px solid #1e2c42;
+      border-radius: 8px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+
+    .btn-action {
+      background: var(--accent-cyan);
+      color: #090d16;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 6px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 11px;
+      transition: all 0.2s;
+    }
+
+    .btn-action:hover { background: #38bdf8; }
+
+    .readout-terminal {
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 11px;
+      background: #05080e;
+      color: #38bdf8;
+      border: 1px dashed #0284c7;
+      padding: 10px;
+      border-radius: 6px;
+      line-height: 1.6;
+    }
+
+    /* Quiz Option Styles */
+    .quiz-btn {
+      width: 100%;
+      text-align: left;
+      background: #1e293b;
+      color: #f8fafc;
+      border: 1px solid #334155;
+      padding: 8px 12px;
+      border-radius: 6px;
+      font-size: 11.5px;
+      margin: 4px 0;
+      cursor: pointer;
+    }
+    .quiz-btn:hover { background: #334155; border-color: var(--accent-cyan); }
+  </style>
+</head>
+<body>
+
+  <!-- Top Header Bar -->
+  <div class="header-bar">
+    <div>
+      <h1>FIG 02: ACCOUNTS RECEIVABLE BALANCE-TESTING RIG</h1>
+      <div style="font-size: 11px; color: #94a3b8; margin-top: 2px;">
+        KAP Saudara & Rekan | Klien: PT Mitra Utama Niaga | Modul: Arens Chapter 16
+      </div>
+    </div>
+    <div class="tag">ARENS CH.16 TDB ENGINE</div>
+  </div>
+
+  <!-- Workbench Grid -->
+  <div class="workbench-grid">
+    
+    <!-- LEFT PANEL: THEORY & LIVING LESSON -->
+    <div class="book-page">
+      <div>
+        <div class="chap-badge">ARENS CHAPTER 16: TESTS OF DETAILS OF BALANCES</div>
+        <div class="chap-title">Audit Saldo Piutang Usaha & Konfirmasi Pihak Ketiga</div>
+        
+        <p>Dalam <strong>Arens Bab 16</strong>, auditor beralih ke <strong>Fase III</strong>: Pengujian Rincian Saldo (<em>Tests of Details of Balances - TDB</em>) atas akun Piutang Usaha (<em>Gross A/R</em>) dan Penyisihan Piutang Tak Tertagih.</p>
+        
+        <p>Terdapat <strong>9 Tujuan Audit Saldo (Balance-Related Audit Objectives)</strong> yang wajib dipenuhi: <em>Detail Tie-in, Existence, Completeness, Accuracy, Cutoff, Realizable Value, Classification, Rights,</em> dan <em>Presentation</em>.</p>
+
+        <!-- Sticky Note Rule -->
+        <div class="sticky-note">
+          📌 <strong>Prinsip Kunci Konfirmasi (Arens Sec. 16-4):</strong><br>
+          Konfirmasi Piutang Usaha adalah <em>the most important test of details of balances</em>. Ketika konfirmasi positif dilaporkan <strong>SELISIH</strong> oleh pelanggan (seperti PT Sentosa Abadi Rp 600M), auditor wajib membedakan antara <em>Timing Difference</em> atau <strong>True Misstatement / Fraud</strong>!
+        </div>
+
+        <!-- Flap: Predict then Reveal -->
+        <div class="flap-card" id="flap16">
+          <div class="flap-head" onclick="toggleFlap('flap16')">
+            <span>❓ PREDIKSI: Mengapa Konfirmasi PT Sentosa Berstatus Selisih?</span>
+            <span>▼</span>
+          </div>
+          <div class="flap-body">
+            ❌ <strong>SALAH SAJI NYATA (TRUE FRAUD)!</strong><br>
+            Surat Konfirmasi No. 044/AUD-CONF/XII/2023 dijawab Direktur Keuangan PT Sentosa: <em>"Kami tidak pernah memesan atau menerima barang fisik terkait INV-23-1103"</em>. Karena tidak ada <em>Bill of Lading</em> (BL), ini membuktikan penjualan fiktif yang wajib dibatalkan via <strong>AJE-1</strong>!
+          </div>
+        </div>
+
+        <!-- Realizable Value Aging Schedule -->
+        <div style="margin-top: 10px;">
+          <div style="font-size: 11.5px; font-weight: bold; margin-bottom: 4px;">Evaluasi Realizable Value (Aging Schedule):</div>
+          <p style="font-size: 11px;">Setelah piutang fiktif Rp 600M dikeluarkan, saldo piutang bruto yang tersisa dikelompokkan ke dalam kategori umur (0–30 hari s.d >90 hari) untuk menilai kecukupan akun Cadangan Kerugian Piutang.</p>
+        </div>
+      </div>
+
+      <div style="font-size: 11px; color: var(--ink-muted); border-top: 1px solid #cbd5e1; padding-top: 8px;">
+        Ref: Arens, Elder, Beasley (2023) Ch. 16 pp. 532–564
+      </div>
+    </div>
+
+    <!-- RIGHT PANEL: ISOMETRIC RIG & SIMULATOR -->
+    <div class="rig-panel">
+      
+      <!-- Isometric Rig Viewport -->
+      <div class="rig-viewport">
+        <svg width="340" height="230" viewBox="0 0 340 230">
+          <!-- Heavy Steel Base Plate -->
+          <polygon points="60,160 170,210 280,160 170,110" fill="#1e293b" stroke="#334155" stroke-width="2"/>
+          <polygon points="60,160 170,210 170,222 60,172" fill="#0f172a"/>
+          <polygon points="170,210 280,160 280,172 170,222" fill="#1e293b"/>
+
+          <!-- 1. Confirmation Chamber Transceiver (Existence) -->
+          <g id="confirmChamber">
+            <polygon points="80,135 125,155 125,115 80,95" fill="rgba(6, 182, 212, 0.25)" stroke="#06b6d4" stroke-width="1.5"/>
+            <circle id="confirmStatusLed" cx="102" cy="125" r="7" fill="#f59e0b"/>
+            <text x="65" y="85" fill="#06b6d4" font-size="9" font-family="monospace">1. Positive Confirm Transceiver</text>
+          </g>
+
+          <!-- 2. Geneve Cutoff Wheel (Dec 31 Midnight Escapement) -->
+          <g id="cutoffClockwork">
+            <circle cx="225" cy="130" r="24" fill="#0f172a" stroke="#f97316" stroke-width="2" stroke-dasharray="6,3"/>
+            <line x1="225" y1="130" x2="238" y2="120" stroke="#f97316" stroke-width="2"/>
+            <text x="195" y="95" fill="#f97316" font-size="9" font-family="monospace">2. Cutoff Escapement</text>
+          </g>
+
+          <!-- 3. Detail Tie-in Central Column -->
+          <g id="tieInPillar">
+            <line x1="170" y1="60" x2="170" y2="155" stroke="#38bdf8" stroke-width="3"/>
+            <circle cx="170" cy="100" r="6" fill="#0284c7"/>
+            <text x="135" y="50" fill="#38bdf8" font-size="9" font-family="monospace">3. Detail Tie-in</text>
+          </g>
+        </svg>
+      </div>
+
+      <!-- Controls & Live Confirmation Dispatcher -->
+      <div class="ctrl-box">
+        <div class="section-title">Simulator Pengujian Konfirmasi Piutang (Section 16-4)</div>
+        <div style="display: flex; gap: 8px; margin-bottom: 8px;">
+          <button class="btn-action" onclick="runConfirmationTest()">Kirim Konfirmasi Positif (PT Sentosa)</button>
+          <button class="btn-action" style="background: #334155; color: #fff;" onclick="resetConfirmation()">Reset</button>
+        </div>
+        <div id="confirmConsole" style="font-size: 11px; color: #94a3b8; font-family: monospace;">
+          Status: Surat No. 044/AUD-CONF/XII/2023 siap dikirim...
+        </div>
+      </div>
+
+      <!-- Live Telemetry: Audited A/R Reconciliation -->
+      <div class="readout-terminal" id="telemetryAR">
+        SALDO PIUTANG UN-AUDITED : Rp 1.574.000.000 (GL & Sub-Ledger)<br>
+        KOREKSI AJE-1 (SENTOSA)  : -Rp  600.000.000 (Fiktif / No BL)<br>
+        KOREKSI AJE-2 (EKA PERK) : +Rp  187.500.000 (Unbilled BL-0882)<br>
+        KOREKSI AJE-3 (MITRA TEK): -Rp   24.000.000 (Overstated Price)<br>
+        KOREKSI AJE-4 (BINTANG)  : -Rp  375.000.000 (Cutoff Salah Thn)<br>
+        ------------------------------------------------------------<br>
+        SALDO PIUTANG AUDITED    : Rp   762.500.000 | TDB PASS 100%
+      </div>
+
+      <!-- Quick Quiz Chapter 16 -->
+      <div style="margin-top: 10px;">
+        <div class="section-title">Kuis Kilat Arens Bab 16</div>
+        <div style="font-size: 11px; margin-bottom: 4px;" id="qText">
+          Tujuan audit saldo manakah yang dilanggar ketika saldo piutang fiktif dicatat tanpa ada pengiriman barang?
+        </div>
+        <button class="quiz-btn" onclick="checkQuiz(this, true)">A) Existence (Keberadaan)</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false)">B) Completeness (Kelengkapan)</button>
+        <button class="quiz-btn" onclick="checkQuiz(this, false)">C) Rights (Hak Kepemilikan)</button>
+        <div id="quizResult" style="font-size: 11px; margin-top: 4px; font-weight: bold;"></div>
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- Interactive JavaScript Engine -->
+  <script>
+    function toggleFlap(id) {
+      document.getElementById(id).classList.toggle('open');
+    }
+
+    function runConfirmationTest() {
+      const consoleBox = document.getElementById('confirmConsole');
+      const led = document.getElementById('confirmStatusLed');
+      
+      consoleBox.innerHTML = "Mengirim surat konfirmasi ke PT Sentosa Abadi (Rp 600M)...";
+      led.setAttribute('fill', '#06b6d4');
+
+      setTimeout(() => {
+        consoleBox.innerHTML = "<span style='color: #f43f5e;'>BALASAN DITERIMA: [X] SALDO TIDAK SESUAI (SELISIH). Alasan: Barang fisik tidak pernah diterima!</span>";
+        led.setAttribute('fill', '#f43f5e');
+      }, 700);
+    }
+
+    function resetConfirmation() {
+      document.getElementById('confirmConsole').innerHTML = "Status: Surat No. 044/AUD-CONF/XII/2023 siap dikirim...";
+      document.getElementById('confirmStatusLed').setAttribute('fill', '#f59e0b');
+    }
+
+    function checkQuiz(btn, isCorrect) {
+      const res = document.getElementById('quizResult');
+      if (isCorrect) {
+        res.innerHTML = "✅ BENAR! Pelanggaran pada saldo fiktif menguji asersi Existence (Keberadaan).";
+        res.style.color = "#10b981";
+      } else {
+        res.innerHTML = "❌ SALAH. Pengujian keterjadian saldo mengacu pada Existence.";
+        res.style.color = "#f43f5e";
+      }
+    }
+  </script>
+
+</body>
+</html>

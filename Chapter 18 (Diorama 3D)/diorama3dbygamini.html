@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3D Interactive Audit Diorama - PT Mitra Utama Niaga (KAP Saudara & Rekan)</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+        }
+        body, html {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: #0a0c10;
+            font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+            color: #e0e6ed;
+        }
+        #webgl-container {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+        
+        /* Top Navigation Bar */
+        #nav-bar {
+            position: absolute;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 10;
+            display: flex;
+            gap: 10px;
+            background: rgba(15, 18, 26, 0.85);
+            backdrop-filter: blur(12px);
+            padding: 8px 16px;
+            border-radius: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        .nav-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #a0aec0;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            letter-spacing: 0.5px;
+        }
+        .nav-btn:hover, .nav-btn.active {
+            background: #2b6cb0;
+            color: #ffffff;
+            border-color: #4299e1;
+            box-shadow: 0 0 12px rgba(66, 153, 225, 0.4);
+        }
+
+        /* Header Title Overlay */
+        #header-overlay {
+            position: absolute;
+            top: 25px;
+            left: 25px;
+            z-index: 10;
+            pointer-events: none;
+        }
+        #header-overlay h1 {
+            font-size: 18px;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            color: #f7fafc;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.8);
+        }
+        #header-overlay p {
+            font-size: 12px;
+            color: #cbd5e0;
+            margin-top: 4px;
+        }
+
+        /* Bottom Instructions */
+        #instructions {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 10;
+            background: rgba(15, 18, 26, 0.7);
+            backdrop-filter: blur(6px);
+            padding: 6px 18px;
+            border-radius: 20px;
+            font-size: 12px;
+            color: #a0aec0;
+            pointer-events: none;
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+
+        /* Crosshair */
+        #cursor-hint {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 6px;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.5);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+            z-index: 5;
+            transition: all 0.2s ease;
+        }
+        #cursor-hint.hovered {
+            width: 12px;
+            height: 12px;
+            background: rgba(66, 153, 225, 0.8);
+            box-shadow: 0 0 10px rgba(66, 153, 225, 0.5);
+        }
+
+        /* Interactive Inspection Modal Panel */
+        #audit-modal {
+            position: absolute;
+            top: 50%;
+            right: 30px;
+            transform: translateY(-50%) scale(0.95);
+            width: 380px;
+            max-height: 85vh;
+            background: rgba(13, 16, 23, 0.94);
+            backdrop-filter: blur(16px);
+            border: 1px solid #e53e3e;
+            border-radius: 12px;
+            padding: 22px;
+            z-index: 20;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.8), 0 0 20px rgba(229, 62, 62, 0.2);
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            overflow-y: auto;
+        }
+        #audit-modal.active {
+            opacity: 1;
+            pointer-events: auto;
+            transform: translateY(-50%) scale(1);
+        }
+        #audit-modal h2 {
+            color: #fc8181;
+            font-size: 16px;
+            border-bottom: 1px solid rgba(252, 129, 129, 0.2);
+            padding-bottom: 10px;
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        #audit-modal .badge {
+            background: #c53030;
+            color: #fff;
+            font-size: 10px;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-weight: 700;
+        }
+        #audit-modal .meta-box {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            padding: 10px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-family: 'Courier New', Courier, monospace;
+            color: #cbd5e0;
+            margin-bottom: 14px;
+            line-height: 1.5;
+        }
+        #audit-modal p {
+            font-size: 12px;
+            line-height: 1.6;
+            color: #a0aec0;
+            margin-bottom: 12px;
+        }
+        #audit-modal .aje-box {
+            background: rgba(49, 130, 206, 0.1);
+            border-left: 3px solid #3182ce;
+            padding: 8px 12px;
+            font-size: 11px;
+            font-family: monospace;
+            color: #63b3ed;
+            margin-bottom: 14px;
+        }
+        #close-modal {
+            background: #2d3748;
+            color: #edf2f7;
+            border: none;
+            padding: 9px;
+            border-radius: 6px;
+            cursor: pointer;
+            width: 100%;
+            font-size: 12px;
+            font-weight: 600;
+            transition: background 0.2s;
+        }
+        #close-modal:hover {
+            background: #4a5568;
+        }
+        
+        /* Mobile responsivenes */
+        @media (max-width: 768px) {
+            #audit-modal { width: 90%; right: 5%; }
+            #nav-bar { width: 90%; top: 80px; }
+            #header-overlay { width: 100%; text-align: center; left: 0; top: 10px; }
+        }
+    </style>
+
+    <!-- External Libraries via CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+</head>
+<body>
+
+    <div id="header-overlay">
+        <h1>Investigasi Audit 3D Diorama</h1>
+        <p>KAP Saudara & Rekan | Klien: PT Mitra Utama Niaga (31 Des 2023)</p>
+    </div>
+
+    <!-- Navigasi 4 Zona -->
+    <div id="nav-bar">
+        <button class="nav-btn active" onclick="focusZone(0)">Overview 360°</button>
+        <button class="nav-btn" onclick="focusZone(1)">Zona 1: Operasional ERP</button>
+        <button class="nav-btn" onclick="focusZone(2)">Zona 2: Dokumen Gudang</button>
+        <button class="nav-btn" onclick="focusZone(3)">Zona 3: Kertas Kerja</button>
+        <button class="nav-btn" onclick="focusZone(4)">Zona 4: Konfirmasi Eksternal</button>
+    </div>
+
+    <div id="cursor-hint"></div>
+
+    <div id="instructions">
+        Klik objek di atas meja atau papan untuk melihat detail temuan Audit.
+    </div>
+
+    <!-- Modal Panel Detail Audit -->
+    <div id="audit-modal">
+        <h2 id="modal-title">TEMUAN AUDIT <span class="badge" id="modal-badge">ANOMALI</span></h2>
+        <div class="meta-box" id="modal-meta">
+            <!-- Dynamic Metadata -->
+        </div>
+        <p id="modal-desc">
+            <!-- Dynamic Description -->
+        </p>
+        <div class="aje-box" id="modal-aje">
+            <!-- Dynamic AJE -->
+        </div>
+        <button id="close-modal">Tutup Panel Investigasi</button>
+    </div>
+
+    <div id="webgl-container"></div>
+
+    <script>
+        // --- 1. SETUP SCENE, CAMERA, RENDERER ---
+        const container = document.getElementById('webgl-container');
+        const scene = new THREE.Scene();
+        scene.background = new THREE.Color(0x0a0c10);
+        scene.fog = new THREE.FogExp2(0x0a0c10, 0.03);
+
+        const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 100);
+        
+        const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        renderer.shadowMap.enabled = true;
+        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+        renderer.outputEncoding = THREE.sRGBEncoding;
+        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        renderer.toneMappingExposure = 1.1;
+        container.appendChild(renderer.domElement);
+
+        const controls = new THREE.OrbitControls(camera, renderer.domElement);
+        controls.enableDamping = true;
+        controls.dampingFactor = 0.05;
+        controls.maxPolarAngle = Math.PI / 2 - 0.02;
+        controls.minDistance = 2;
+        controls.maxDistance = 25;
+
+        // --- 2. LIGHTING (ATMOSPHERIC & CINEMATIC) ---
+        const ambientLight = new THREE.AmbientLight(0x1a202c, 0.7);
+        scene.add(ambientLight);
+
+        const hemiLight = new THREE.HemisphereLight(0x222536, 0x050608, 0.6);
+        scene.add(hemiLight);
+
+        // Warm Desk Lamp Light
+        const deskLight = new THREE.PointLight(0xffedd5, 1.2, 8);
+        deskLight.position.set(-1.0, 3.0, 0);
+        deskLight.castShadow = true;
+        deskLight.shadow.mapSize.width = 1024;
+        deskLight.shadow.mapSize.height = 1024;
+        scene.add(deskLight);
+
+        // Directional Fill Light (Window moonlight simulation)
+        const dirLight = new THREE.DirectionalLight(0x4299e1, 0.5);
+        dirLight.position.set(-10, 15, 10);
+        dirLight.castShadow = true;
+        scene.add(dirLight);
+
+        // --- 3. MATERIALS ---
+        const floorMat = new THREE.MeshStandardMaterial({ color: 0x1a1e28, roughness: 0.8, metalness: 0.1 });
+        const wallMat = new THREE.MeshStandardMaterial({ color: 0x13161c, roughness: 0.9 });
+        const deskMat = new THREE.MeshStandardMaterial({ color: 0x271912, roughness: 0.6, metalness: 0.1 });
+        const paperMat = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 1.0 });
+        const skinMat = new THREE.MeshStandardMaterial({ color: 0xfcbda9, roughness: 0.4 }); // Skin tone
+        const fabricMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.9 }); // Suit
+        const laptopMat = new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.3, metalness: 0.7 });
+
+        // --- 4. PROCEDURAL TEXTURES FOR AUDIT ARTIFACTS ---
+        function createERPTexture() {
+            const canvas = document.createElement('canvas');
+            canvas.width = 512; canvas.height = 256;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#0f172a'; ctx.fillRect(0,0,512,256);
+            ctx.fillStyle = '#1e293b'; ctx.fillRect(0,0,512,35);
+            ctx.fillStyle = '#38bdf8'; ctx.font = 'Bold 16px monospace';
+            ctx.fillText('ERP SYSTEM [SALES MODULE]', 15, 22);
+            
+            ctx.fillStyle = '#334155'; ctx.fillRect(15, 45, 482, 25);
+            ctx.fillStyle = '#f8fafc'; ctx.font = '12px sans-serif';
+            ctx.fillText('Faktur ID | Pelanggan | Tgl | Nilai (Rp) | Status', 20, 62);
+            
+            const rows = [
+                ['INV-1103', 'PT Sentosa', '22/12', '600JT', 'NO BL FIKTIF'],
+                ['INV-1104', 'PT Teknindo', '24/12', '224JT', 'Harga Salah'],
+                ['BL-0882', 'PT Eka Perk', '28/12', '187JT', 'Unbilled'],
+                ['BL-0892', 'PT Bintang', '30/12', '375JT', 'Cutoff Error']
+            ];
+            
+            rows.forEach((r, idx) => {
+                ctx.fillStyle = idx === 0 ? '#ef4444' : '#f1f5f9';
+                ctx.font = '12px monospace';
+                ctx.fillText(`${r[0]} | ${r[1]} | ${r[2]} | ${r[3]} | ${r[4]}`, 20, 95 + (idx * 30));
+            });
+            return new THREE.CanvasTexture(canvas);
+        }
+
+        function createBLTexture() {
+            const canvas = document.createElement('canvas');
+            canvas.width = 256; canvas.height = 320;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#f8fafc'; ctx.fillRect(0,0,256,320);
+            ctx.fillStyle = '#1e293b'; ctx.font = 'Bold 14px sans-serif';
+            ctx.fillText('SURAT JALAN / BL', 20, 30);
+            ctx.font = '12px monospace';
+            ctx.fillText('No: BL-2023-0882', 20, 50);
+            ctx.fillText('Tgl Kirim: 28 Des', 20, 65);
+            ctx.fillText('Klien: PT Eka Perkasa', 20, 80);
+            ctx.fillRect(20, 95, 216, 2);
+            
+            ctx.strokeStyle = '#dc2626'; ctx.lineWidth = 3;
+            ctx.strokeRect(20, 120, 210, 40);
+            ctx.fillStyle = '#dc2626'; ctx.font = 'Bold 16px sans-serif';
+            ctx.fillText('UNBILLED', 90, 145);
+            return new THREE.CanvasTexture(canvas);
+        }
+
+        function createScheduleTexture() {
+            const canvas = document.createElement('canvas');
+            canvas.width = 256; canvas.height = 320;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#fef3c7'; ctx.fillRect(0,0,256,320);
+            ctx.fillStyle = '#78350f'; ctx.font = 'Bold 12px sans-serif';
+            ctx.fillText('KERTAS KERJA C-1', 15, 25);
+            ctx.font = '11px monospace';
+            ctx.fillText('Uji Keakuratan', 15, 45);
+            ctx.fillRect(15, 55, 226, 1);
+            
+            ctx.fillText('PT Teknindo:', 15, 80);
+            ctx.fillText('INV-1104 @ 2.8JT', 15, 100);
+            ctx.fillText('Price List @ 2.5JT', 15, 120);
+            ctx.fillStyle = '#dc2626';
+            ctx.fillText('OVERBILL: 24JT @', 15, 145);
+            return new THREE.CanvasTexture(canvas);
+        }
+
+        function createConfirmationTexture() {
+            const canvas = document.createElement('canvas');
+            canvas.width = 300; canvas.height = 400;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#ffffff'; ctx.fillRect(0,0,300,400);
+            ctx.fillStyle = '#0f172a'; ctx.font = 'Bold 14px sans-serif';
+            ctx.fillText('SURAT KONFIRMASI', 20, 40);
+            ctx.font = '12px sans-serif';
+            ctx.fillText('Kepada: PT Sentosa Abadi', 20, 65);
+            ctx.fillText('Faktur: INV-23-1103', 20, 85);
+            ctx.fillRect(20, 105, 260, 2);
+            
+            ctx.fillStyle = '#dc2626'; ctx.font = 'Bold 14px sans-serif';
+            ctx.fillText('[ X ] SALDO TIDAK SESUAI', 20, 140);
+            ctx.font = 'Italic 12px sans-serif'; ctx.fillStyle = '#333';
+            ctx.fillText('"Kami tidak pernah menerima', 20, 170);
+            ctx.fillText('kiriman barang atau rilis PO"', 20, 190);
+            
+            // Stamp REJECTED
+            ctx.save();
+            ctx.translate(150, 280);
+            ctx.rotate(-0.2);
+            ctx.strokeStyle = '#c62828'; ctx.lineWidth = 6;
+            ctx.strokeRect(-90, -30, 180, 60);
+            ctx.fillStyle = '#c62828'; ctx.font = 'Bold 30px Arial';
+            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.fillText('REJECTED', 0, 5);
+            ctx.restore();
+            return new THREE.CanvasTexture(canvas);
+        }
+
+        // --- 5. CONSTRUCT ENVIRONMENT (KANTOR) ---
+        
+        // Floor
+        const floor = new THREE.Mesh(new THREE.PlaneGeometry(30, 30), floorMat);
+        floor.rotation.x = -Math.PI / 2;
+        floor.receiveShadow = true;
+        scene.add(floor);
+
+        // Office Walls
+        const backWall = new THREE.Mesh(new THREE.PlaneGeometry(30, 15), wallMat);
+        backWall.position.set(0, 7.5, -6);
+        backWall.receiveShadow = true;
+        scene.add(backWall);
+
+        const sideWall = new THREE.Mesh(new THREE.PlaneGeometry(30, 15), wallMat);
+        sideWall.position.set(-10, 7.5, 0);
+        sideWall.rotation.y = Math.PI / 2;
+        sideWall.receiveShadow = true;
+        scene.add(sideWall);
+        
+        // Office Cabinet/Bookshelf
+        const cabinetGroup = new THREE.Group();
+        const cabBody = new THREE.Mesh(new THREE.BoxGeometry(3, 5, 1), deskMat);
+        cabBody.position.set(-8, 2.5, -5.5);
+        cabBody.castShadow = true;
+        cabBody.receiveShadow = true;
+        cabinetGroup.add(cabBody);
+        
+        // Fake folders inside cabinet
+        for(let i=0; i<10; i++) {
+            const folder = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.8, 0.7), new THREE.MeshStandardMaterial({color: Math.random() > 0.5 ? 0x2b6cb0 : 0xc53030}));
+            folder.position.set(-9 + (i*0.25), 3.5, -5.5);
+            cabinetGroup.add(folder);
+        }
+        scene.add(cabinetGroup);
+
+        // Desk
+        const deskGroup = new THREE.Group();
+        const deskTop = new THREE.Mesh(new THREE.BoxGeometry(6.0, 0.15, 3.0), deskMat);
+        deskTop.position.set(0, 1.5, 0);
+        deskTop.castShadow = true;
+        deskTop.receiveShadow = true;
+        deskGroup.add(deskTop);
+
+        const legGeo = new THREE.BoxGeometry(0.15, 1.5, 0.15);
+        const legPositions = [
+            [-2.8, 0.75, -1.3], [2.8, 0.75, -1.3],
+            [-2.8, 0.75, 1.3], [2.8, 0.75, 1.3]
+        ];
+        legPositions.forEach(pos => {
+            const leg = new THREE.Mesh(legGeo, deskMat);
+            leg.position.set(...pos);
+            leg.castShadow = true;
+            deskGroup.add(leg);
+        });
+        scene.add(deskGroup);
+
+        // --- 6. CREATE AUDITOR (ORANG) ---
+        function createAuditor() {
+            const group = new THREE.Group();
+            
+            // Chair
+            const chairBase = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.4, 0.8, 16), new THREE.MeshStandardMaterial({color: 0x111111}));
+            chairBase.position.set(0, 0.4, 0);
+            const chairSeat = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.1, 1.2), new THREE.MeshStandardMaterial({color: 0x222222}));
+            chairSeat.position.set(0, 0.8, 0);
+            const chairBack = new THREE.Mesh(new THREE.BoxGeometry(1.2, 1.0, 0.1), new THREE.MeshStandardMaterial({color: 0x222222}));
+            chairBack.position.set(0, 1.3, 0.55);
+            group.add(chairBase, chairSeat, chairBack);
+
+            // Body (Suit)
+            const body = new THREE.Mesh(new THREE.BoxGeometry(1.0, 1.2, 0.5), fabricMat);
+            body.position.set(0, 1.4, 0);
+            body.castShadow = true;
+            group.add(body);
+
+            // Head
+            const head = new THREE.Mesh(new THREE.SphereGeometry(0.35, 32, 32), skinMat);
+            head.position.set(0, 2.3, 0);
+            head.castShadow = true;
+            group.add(head);
+
+            // Arms
+            const armGeo = new THREE.CylinderGeometry(0.15, 0.12, 1.0);
+            const leftArm = new THREE.Mesh(armGeo, fabricMat);
+            leftArm.position.set(-0.6, 1.5, 0.3);
+            leftArm.rotation.x = -Math.PI / 3;
+            leftArm.castShadow = true;
+            
+            const rightArm = new THREE.Mesh(armGeo, fabricMat);
+            rightArm.position.set(0.6, 1.5, 0.3);
+            rightArm.rotation.x = -Math.PI / 3;
+            rightArm.castShadow = true;
+            
+            group.add(leftArm, rightArm);
+            
+            return group;
+        }
+
+        const auditor = createAuditor();
+        // Position auditor sitting in front of the laptop, facing the desk
+        auditor.position.set(-1.5, 0, 2.0);
+        auditor.rotation.y = Math.PI; 
+        scene.add(auditor);
+
+        // --- 7. INTERACTIVE AUDIT ARTIFACTS ---
+        
+        // ZONA 1: Laptop (ERP System)
+        const laptopGroup = new THREE.Group();
+        const base = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.05, 0.8), laptopMat);
+        const screen = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.8, 0.05), laptopMat);
+        screen.position.set(0, 0.4, -0.4);
+        screen.rotation.x = 0.1;
+        
+        // Laptop Screen Image
+        const screenImage = new THREE.Mesh(
+            new THREE.PlaneGeometry(1.1, 0.7),
+            new THREE.MeshBasicMaterial({ map: createERPTexture() })
+        );
+        screenImage.position.set(0, 0.4, -0.37);
+        screenImage.rotation.x = 0.1;
+        screenImage.userData = { id: 'erp_screen' }; // Interactive identifier
+        
+        laptopGroup.add(base, screen, screenImage);
+        laptopGroup.position.set(-1.5, 1.55, -0.2); // On the desk, left side
+        laptopGroup.castShadow = true;
+        scene.add(laptopGroup);
+
+        // ZONA 2: Surat Jalan BL (Unbilled Shipment)
+        const docBL = new THREE.Mesh(
+            new THREE.PlaneGeometry(0.6, 0.8),
+            new THREE.MeshStandardMaterial({ map: createBLTexture(), roughness: 0.9 })
+        );
+        docBL.rotation.x = -Math.PI / 2;
+        docBL.rotation.z = -0.2;
+        docBL.position.set(0.5, 1.576, 0.2);
+        docBL.castShadow = true;
+        docBL.userData = { id: 'doc_bl' };
+        scene.add(docBL);
+
+        // ZONA 3: Kertas Kerja C-1 (Accuracy)
+        const docSchedule = new THREE.Mesh(
+            new THREE.PlaneGeometry(0.6, 0.8),
+            new THREE.MeshStandardMaterial({ map: createScheduleTexture(), roughness: 0.9 })
+        );
+        docSchedule.rotation.x = -Math.PI / 2;
+        docSchedule.rotation.z = 0.3;
+        docSchedule.position.set(1.5, 1.576, -0.3);
+        docSchedule.castShadow = true;
+        docSchedule.userData = { id: 'doc_schedule' };
+        scene.add(docSchedule);
+        
+        // Add a simple calculator prop near the schedule
+        const calc = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.05, 0.5), new THREE.MeshStandardMaterial({color: 0x111111}));
+        calc.position.set(2.0, 1.576, 0.1);
+        calc.rotation.y = 0.2;
+        calc.castShadow = true;
+        scene.add(calc);
+
+        // ZONA 4: Papan Konfirmasi (Occurrence)
+        const board = new THREE.Mesh(new THREE.BoxGeometry(4.0, 2.5, 0.1), new THREE.MeshStandardMaterial({ color: 0x2d3748, roughness: 0.9 }));
+        board.position.set(0, 4.0, -5.9);
+        board.castShadow = true;
+        scene.add(board);
+        
+        const docConfirm = new THREE.Mesh(
+            new THREE.PlaneGeometry(1.2, 1.6),
+            new THREE.MeshStandardMaterial({ map: createConfirmationTexture(), roughness: 0.9 })
+        );
+        docConfirm.position.set(0, 4.0, -5.84);
+        docConfirm.userData = { id: 'doc_confirm' };
+        scene.add(docConfirm);
+
+        // --- 8. AUDIT DATA & ZONE NAVIGATION (GSAP) ---
+        
+        const auditData = {
+            'erp_screen': {
+                title: 'SISTEM ERP (ZONA 1)',
+                badge: 'CUTOFF & PENCATATAN',
+                meta: 'Klien: PT Mitra Utama Niaga<br>Modul: Penjualan & Piutang<br>Akses: Senior Auditor',
+                desc: 'Ditemukan beberapa anomali pencatatan pada database penjualan Desember 2023. Terdapat dugaan penjualan fiktif, salah harga terinput, dan pengakuan pendapatan yang tidak tepat waktu (cutoff error).',
+                aje: 'Tindakan: Diperlukan penelusuran lebih lanjut ke dokumen sumber fisik (Tracing & Vouching).'
+            },
+            'doc_bl': {
+                title: 'SURAT JALAN BL-2023-0882',
+                badge: 'COMPLETENESS (KELENGKAPAN)',
+                meta: 'Klien: PT Mitra Utama Niaga<br>Debitur: PT Eka Perkasa<br>Nilai Tersembunyi: Rp 187.500.000',
+                desc: 'Berdasarkan prosedur *tracing* dari gudang, barang senilai Rp 187.5M telah fisik dikirim pada tanggal 28 Desember 2023, namun belum diterbitkan Faktur Komersial dan belum dicatat dalam Jurnal Penjualan perusahaan.',
+                aje: 'AJE-2: Piutang Usaha Rp 187.5M (Debit)<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Penjualan Rp 187.5M (Kredit)'
+            },
+            'doc_schedule': {
+                title: 'KERTAS KERJA C-1',
+                badge: 'ACCURACY (KEAKURATAN)',
+                meta: 'Klien: PT Mitra Utama Niaga<br>Debitur: PT Mitra Teknindo<br>Nilai Overstatement: Rp 24.000.000',
+                desc: 'Melalui prosedur *recalculation*, auditor membandingkan harga pada Faktur INV-23-1104 dengan Master Price List otorisasi. Terjadi markup harga satuan secara tidak sah dari Rp 2.5 Juta menjadi Rp 2.8 Juta untuk 80 unit.',
+                aje: 'AJE-3: Penjualan Rp 24.0M (Debit)<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Piutang Usaha Rp 24.0M (Kredit)'
+            },
+            'doc_confirm': {
+                title: 'BALASAN KONFIRMASI POSITIF',
+                badge: 'OCCURRENCE (KEBERADAAN)',
+                meta: 'Debitur: PT Sentosa Abadi<br>Faktur Investigasi: INV-23-1103<br>Nilai Fiktif: Rp 600.000.000',
+                desc: 'Auditor menerima surat balasan konfirmasi dari PT Sentosa Abadi yang secara absolut MENOLAK saldo tagihan tersebut. Mereka menyatakan tidak pernah menerbitkan PO ataupun menerima barang terkait faktur Rp 600 Juta ini.',
+                aje: 'AJE-1: Penjualan Rp 600.0M (Debit)<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Piutang Usaha Rp 600.0M (Kredit)'
+            }
+        };
+
+        const zones = [
+            { cam: new THREE.Vector3(0, 8, 12), target: new THREE.Vector3(0, 1.5, 0) }, // 0: Overview
+            { cam: new THREE.Vector3(-1.5, 3, 2), target: new THREE.Vector3(-1.5, 1.55, -0.2) }, // 1: ERP
+            { cam: new THREE.Vector3(0.5, 3.5, 2.5), target: new THREE.Vector3(0.5, 1.576, 0.2) }, // 2: BL
+            { cam: new THREE.Vector3(1.5, 3.5, 2), target: new THREE.Vector3(1.5, 1.576, -0.3) }, // 3: Schedule
+            { cam: new THREE.Vector3(0, 4.0, -1.5), target: new THREE.Vector3(0, 4.0, -5.84) } // 4: Board
+        ];
+
+        // Ensure Initial Camera matches Zone 0
+        camera.position.copy(zones[0].cam);
+        controls.target.copy(zones[0].target);
+
+        function focusZone(index) {
+            // Update Active Buttons
+            document.querySelectorAll('.nav-btn').forEach((btn, i) => {
+                btn.classList.toggle('active', i === index);
+            });
+            
+            // GSAP Cinematic Camera Animation
+            gsap.to(camera.position, {
+                x: zones[index].cam.x,
+                y: zones[index].cam.y,
+                z: zones[index].cam.z,
+                duration: 1.5,
+                ease: "power3.inOut"
+            });
+            
+            gsap.to(controls.target, {
+                x: zones[index].target.x,
+                y: zones[index].target.y,
+                z: zones[index].target.z,
+                duration: 1.5,
+                ease: "power3.inOut"
+            });
+            
+            // Auto-hide modal if zooming out to Overview
+            if(index === 0) {
+                document.getElementById('audit-modal').classList.remove('active');
+            }
+        }
+        
+        // Expose to global scope for HTML buttons
+        window.focusZone = focusZone;
+
+        // --- 9. INTERACTION (RAYCASTING) ---
+        const raycaster = new THREE.Raycaster();
+        const mouse = new THREE.Vector2();
+        const modal = document.getElementById('audit-modal');
+        const closeModalBtn = document.getElementById('close-modal');
+        const cursorHint = document.getElementById('cursor-hint');
+
+        // References to DOM elements inside modal
+        const mTitle = document.getElementById('modal-title');
+        const mMeta = document.getElementById('modal-meta');
+        const mDesc = document.getElementById('modal-desc');
+        const mAje = document.getElementById('modal-aje');
+
+        window.addEventListener('click', (event) => {
+            // Ignore UI clicks
+            if(event.target.tagName === 'BUTTON' || event.target.closest('#audit-modal')) return;
+
+            mouse.x = (event.clientX / window.innerWidth) * 2 - 1;
+            mouse.y = -(event.clientY / window.innerHeight) * 2 + 1;
+
+            raycaster.setFromCamera(mouse, camera);
+            
+            // Intersect interactable meshes
+            const interactables = [screenImage, docBL, docSchedule, docConfirm];
+            const intersects = raycaster.intersectObjects(interactables);
+
+            if (intersects.length > 0) {
+                const id = intersects[0].object.userData.id;
+                const data = auditData[id];
+                
+                if(data) {
+                    // Inject data into HTML
+                    mTitle.innerHTML = `${data.title} <span class="badge">${data.badge}</span>`;
+                    mMeta.innerHTML = data.meta;
+                    mDesc.innerHTML = data.desc;
+                    mAje.innerHTML = data.aje;
+                    
+                    // Show modal
+                    modal.classList.add('active');
+                    
+                    // Auto-pan camera based on ID
+                    if (id === 'erp_screen') focusZone(1);
+                    else if (id === 'doc_bl') focusZone(2);
+                    else if (id === 'doc_schedule') focusZone(3);
+                    else if (id === 'doc_confirm') focusZone(4);
+                }
+            }
+        });
+
+        closeModalBtn.addEventListener('click', () => {
+            modal.classList.remove('active');
+            focusZone(0); // Return to overview
+        });
+
+        // Hover Effect Cursor Tracker
+        window.addEventListener('mousemove', (event) => {
+            mouse.x = (event.clientX / window.innerWidth) * 2 - 1;
+            mouse.y = -(event.clientY / window.innerHeight) * 2 + 1;
+
+            raycaster.setFromCamera(mouse, camera);
+            const interactables = [screenImage, docBL, docSchedule, docConfirm];
+            const intersects = raycaster.intersectObjects(interactables);
+
+            if(intersects.length > 0) {
+                document.body.style.cursor = 'pointer';
+                cursorHint.classList.add('hovered');
+            } else {
+                document.body.style.cursor = 'default';
+                cursorHint.classList.remove('hovered');
+            }
+        });
+
+        // --- 10. WINDOW RESIZE HANDLER ---
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        // --- 11. RENDER LOOP ---
+        function animate() {
+            requestAnimationFrame(animate);
+            controls.update();
+            renderer.render(scene, camera);
+        }
+
+        animate();
+    </script>
+</body>
+</html>

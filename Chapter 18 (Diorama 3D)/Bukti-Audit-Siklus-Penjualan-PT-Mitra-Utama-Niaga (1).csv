@@ -1,0 +1,16 @@
+KAP SAUDARA & REKAN - BERKAS BUKTI AUDIT,,,
+Klien: PT Mitra Utama Niaga | Periode: 31 Desember 2023 | Matakuliah: Auditing II Kelas E,,,
+,,,
+DAFTAR ISI & STRUKTUR LEMBAR KERJA (Spreadsheet Tabs),,,
+No,Nama Tab,Deskripsi Komponen Bukti Audit,Status Audit & Anomali
+1,Ringkasan & TOC,"Indeks berkas kerja, metadata penugasan, dan ringkasan kasus audit",Tersedia & Terverifikasi
+2,Laporan Keuangan,Laporan Laba Rugi dan Laporan Posisi Keuangan PT Mitra Utama Niaga (Un-audited),Terdapat Anomali Penjualan
+3,Buku Besar (GL),"Kutipan Akun Buku Besar: Kas, Piutang Usaha, Penjualan, dan HPP","Tercatat Rp 1,574M"
+4,Sub-Ledger Piutang,Buku Pembantu Piutang Usaha per Pelanggan (Detail Saldo Perusahaan),Diuji via Konfirmasi
+5,Jurnal & Matriks,"Jurnal Penjualan, Log Pengiriman (BL), Master Price List, & Matriks Temuan",4 Anomali Kunci Found
+,,,
+LEGENDA & KONVENSI WARNA EDITABILITAS MODEL AUDIT,,,
+Isian Biru Muda (#DCE6F1),Input / Assumption Cell (Dapat diedit oleh auditor),,
+Isian Hijau Muda (#E2EFDA),Formula / Calculated Cell (Hasil perhitungan matematis),,
+Isian Merah Muda (#FCE4D6),Anomali Audit / Temuan Defisiensi Pengendalian Internal,,
+Isian Abu-Abu Muda (#F2F2F2),Total / Baris Subtotal Rekonsiliasi,,

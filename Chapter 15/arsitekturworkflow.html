@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Arsitektur Audit Sampling (Arens Chapter 15) - OBE</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --paper: #FAF8F5; /* Warm Paper */
+      --paper-2: #ffffff;
+      --ink: #1E2229;
+      --muted: #4B5262;
+      --soft: #7E8696;
+      --accent: #E0532B; /* Deep Orange/Coral */
+      --accent-light: #FDF4F0;
+      --rule: rgba(30, 34, 41, 0.1);
+      --border-dash: #8E96A6;
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      padding: 3rem 1.5rem;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: 'Geist', sans-serif;
+      line-height: 1.4;
+      -webkit-font-smoothing: antialiased;
+    }
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      background: var(--paper-2);
+      border: 1px solid var(--rule);
+      border-radius: 12px;
+      padding: 2.5rem;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.02);
+    }
+    header {
+      margin-bottom: 2rem;
+      text-align: center;
+    }
+    h1 {
+      font-family: 'Instrument Serif', serif;
+      font-size: 2.75rem;
+      font-weight: 400;
+      line-height: 1.1;
+      margin: 0 0 0.5rem 0;
+      color: var(--ink);
+    }
+    .subtitle {
+      font-size: 1.1rem;
+      color: var(--muted);
+      margin: 0;
+    }
+    .diagram-wrapper {
+      width: 100%;
+      overflow-x: auto;
+      margin-bottom: 2rem;
+    }
+    svg {
+      display: block;
+      min-width: 960px;
+      margin: 0 auto;
+    }
+    
+    /* Typography Utilities in SVG */
+    .fase-title {
+      font-family: 'Geist', sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      fill: var(--muted);
+      letter-spacing: 0.05em;
+    }
+    .step-badge {
+      font-family: 'Geist Mono', monospace;
+      font-size: 8px;
+      font-weight: 600;
+      fill: var(--muted);
+    }
+    .node-title {
+      font-family: 'Geist', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      fill: var(--ink);
+    }
+    .node-desc {
+      font-family: 'Geist', sans-serif;
+      font-size: 10px;
+      font-weight: 500;
+      fill: var(--muted);
+    }
+    .label-path {
+      font-family: 'Geist Mono', monospace;
+      font-size: 8px;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Arsitektur Audit Sampling (Arens Chapter 15)</h1>
+      <p class="subtitle">untuk Simulasi Pembelajaran Berbasis OBE</p>
+    </header>
+
+    <div class="diagram-wrapper">
+      <svg width="1080" height="740" viewBox="0 0 1080 740" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="audit-title audit-desc">
+        <title id="audit-title">Workflow Arsitektur Audit Sampling Arens Ch 15</title>
+        <desc id="audit-desc">Arsitektur berisikan 4 fase dari Perencanaan, Pelaksanaan, Evaluasi Kontrol hingga Keputusan and Respons.</desc>
+        
+        <defs>
+          <marker id="arrow" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
+            <polygon points="0 0, 6 3, 0 6" fill="#1E2229"/>
+          </marker>
+          <marker id="arrow-muted" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
+            <polygon points="0 0, 6 3, 0 6" fill="#7E8696"/>
+          </marker>
+          <marker id="arrow-accent" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
+            <polygon points="0 0, 6 3, 0 6" fill="#E0532B"/>
+          </marker>
+        </defs>
+
+        <!-- ================= FASE-FASE (BACKGROUND & BOUNDARY) ================= -->
+        
+        <!-- FASE 1 -->
+        <rect x="20" y="20" width="230" height="640" rx="8" fill="none" stroke="#8E96A6" stroke-width="1" stroke-dasharray="4,4" />
+        <text x="35" y="45" class="fase-title">FASE 1: PERENCANAAN</text>
+
+        <!-- FASE 2 -->
+        <rect x="270" y="20" width="230" height="640" rx="8" fill="none" stroke="#8E96A6" stroke-width="1" stroke-dasharray="4,4" />
+        <text x="285" y="45" class="fase-title">FASE 2: PELAKSANAAN</text>
+
+        <!-- FASE 3 -->
+        <rect x="520" y="20" width="230" height="640" rx="8" fill="none" stroke="#8E96A6" stroke-width="1" stroke-dasharray="4,4" />
+        <text x="535" y="45" class="fase-title">FASE 3: EVALUASI KONTROL</text>
+
+        <!-- FASE 4 (Aksen Oranye) -->
+        <rect x="770" y="20" width="235" height="640" rx="8" fill="#FDF4F0" stroke="#E0532B" stroke-width="1" stroke-dasharray="3,3" />
+        <text x="785" y="45" class="fase-title" fill="#E0532B">FASE 4: KEPUTUSAN & RESPONS</text>
+
+
+        <!-- ================= CONNECTORS / ARROWS ================= -->
+        
+        <!-- Fase 1 Verticals -->
+        <path d="M135,170 L135,215" stroke="#1E2229" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <path d="M135,310 L135,355" stroke="#1E2229" stroke-width="1.2" marker-end="url(#arrow)"/>
+        
+        <!-- Alur 05 Sampling (1.3 to 2.1) -->
+        <path d="M135,450 L135,505 Q135,515 145,515 L245,515 Q255,515 255,485 L255,140 Q255,120 265,120 L280,120" stroke="#1E2229" stroke-width="1.2" fill="none" marker-end="url(#arrow)"/>
+        <rect x="150" y="506" width="75" height="16" rx="2" fill="#FAF8F5" />
+        <text x="187" y="517" font-family="'Geist Mono', monospace" font-size="8.5" fill="#1E2229" text-anchor="middle" font-weight="600">05 SAMPLING</text>
+
+        <!-- Fase 2 Verticals -->
+        <path d="M385,170 L385,215" stroke="#1E2229" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <path d="M385,340 L385,385" stroke="#1E2229" stroke-width="1.2" marker-end="url(#arrow)"/>
+        
+        <!-- Alur 3 Deviasi (2.3 to 3.1) -->
+        <path d="M480,445 L495,445 Q505,445 505,410 L505,145 Q505,120 515,120 L530,120" stroke="#1E2229" stroke-width="1.2" fill="none" marker-end="url(#arrow)"/>
+        <rect x="472" y="300" width="60" height="16" rx="2" fill="#FAF8F5" stroke="#1E2229" stroke-width="0.5"/>
+        <text x="502" y="311" font-family="'Geist Mono', monospace" font-size="8" fill="#1E2229" text-anchor="middle" font-weight="600">3 DEVIASI</text>
+
+        <!-- Fase 3 Verticals -->
+        <path d="M635,170 L635,215" stroke="#1E2229" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <path d="M635,305 L635,350" stroke="#1E2229" stroke-width="1.2" marker-end="url(#arrow)"/>
+
+        <!-- Alur CUER > TER (3.2 to 4.1) -->
+        <path d="M720,260 L740,260 Q750,260 755,250 L755,140 Q755,120 765,120 L780,120" stroke="#E0532B" stroke-width="1.2" fill="none" marker-end="url(#arrow-accent)"/>
+        <rect x="702" y="222" width="60" height="15" rx="2" fill="#FAF8F5" stroke="#E0532B" stroke-width="0.5" />
+        <text x="732" y="232" font-family="'Geist Mono', monospace" font-size="7.5" fill="#E0532B" text-anchor="middle" font-weight="650">CUER &gt; TER</text>
+
+        <!-- Fase 4 Verticals -->
+        <path d="M885,185 L885,225" stroke="#E0532B" stroke-width="1.2" marker-end="url(#arrow-accent)"/>
+        <path d="M885,340 L885,385" stroke="#E0532B" stroke-width="1.2" marker-end="url(#arrow-accent)"/>
+
+
+        <!-- ================= NODES ================= -->
+
+        <!-- STEP 1.1 -->
+        <g transform="translate(40, 70)">
+          <rect width="190" height="100" rx="6" fill="#ffffff" stroke="#1E2229" stroke-width="1"/>
+          <!-- Badge -->
+          <rect x="10" y="10" width="45" height="14" rx="2" fill="#FAF8F5" stroke="#1E2229" stroke-width="0.5" />
+          <text x="32" y="20" text-anchor="middle" class="step-badge">STEP 1.1</text>
+          <!-- Content -->
+          <text x="95" y="44" text-anchor="middle" class="node-title">Tujuan &amp; Populasi</text>
+          <text x="95" y="66" text-anchor="middle" class="node-desc" font-weight="600">Siklus Penjualan (N = 5.764)</text>
+          <text x="95" y="80" text-anchor="middle" class="node-desc">Pengujian 3 Atribut Kontrol</text>
+        </g>
+
+        <!-- STEP 1.2 -->
+        <g transform="translate(40, 215)">
+          <rect width="190" height="95" rx="6" fill="#ffffff" stroke="#1E2229" stroke-width="1"/>
+          <rect x="10" y="10" width="45" height="14" rx="2" fill="#FAF8F5" stroke="#1E2229" stroke-width="0.5"/>
+          <text x="32" y="20" text-anchor="middle" class="step-badge">STEP 1.2</text>
+          
+          <text x="95" y="44" text-anchor="middle" class="node-title">Parameter Atribut</text>
+          <text x="95" y="65" text-anchor="middle" class="node-desc" font-weight="600">TER: 6,0% | ARO: 5,0%</text>
+          <text x="95" y="79" text-anchor="middle" class="node-desc">EPER: 1,0% (Risiko Awal: Rendah)</text>
+        </g>
+
+        <!-- STEP 1.3 -->
+        <g transform="translate(40, 355)">
+          <rect width="190" height="95" rx="6" fill="#ffffff" stroke="#1E2229" stroke-width="1"/>
+          <rect x="10" y="10" width="45" height="14" rx="2" fill="#FAF8F5" stroke="#1E2229" stroke-width="0.5"/>
+          <text x="32" y="20" text-anchor="middle" class="step-badge">STEP 1.3</text>
+          
+          <text x="95" y="44" text-anchor="middle" class="node-title">Penentuan Ukuran Sampel</text>
+          <text x="95" y="66" text-anchor="middle" class="node-title" fill="#0C4A6E" font-size="12">n = 66 Faktur Penjualan</text>
+          <text x="95" y="80" text-anchor="middle" class="node-desc" fill="#7E8696">Tabel Sampling Arens 10th</text>
+        </g>
+
+
+        <!-- STEP 2.1 -->
+        <g transform="translate(290, 70)">
+          <rect width="190" height="100" rx="6" fill="#ffffff" stroke="#1E2229" stroke-width="1"/>
+          <rect x="10" y="10" width="45" height="14" rx="2" fill="#FAF8F5" stroke="#1E2229" stroke-width="0.5"/>
+          <text x="32" y="20" text-anchor="middle" class="step-badge">STEP 2.1</text>
+          
+          <text x="95" y="44" text-anchor="middle" class="node-title">Penarikan Sampel Acak</text>
+          <text x="95" y="66" text-anchor="middle" class="node-desc" font-weight="600">Simple Random Sampling</text>
+          <text x="95" y="80" text-anchor="middle" class="node-desc">Eliminasi bias auditor</text>
+        </g>
+
+        <!-- STEP 2.2 -->
+        <g transform="translate(290, 215)">
+          <rect width="190" height="125" rx="6" fill="#ffffff" stroke="#1E2229" stroke-width="1"/>
+          <rect x="10" y="10" width="45" height="14" rx="2" fill="#FAF8F5" stroke="#1E2229" stroke-width="0.5"/>
+          <text x="32" y="20" text-anchor="middle" class="step-badge">STEP 2.2</text>
+          
+          <text x="95" y="44" text-anchor="middle" class="node-title">Vouching &amp; Inspeksi</text>
+          <text x="95" y="68" text-anchor="middle" class="node-desc" font-weight="500">&bull; Otorisasi Kredit Manajer</text>
+          <text x="95" y="84" text-anchor="middle" class="node-desc" font-weight="500">&bull; Lampiran Bill of Lading</text>
+          <text x="95" y="100" text-anchor="middle" class="node-desc" font-weight="500">&bull; Akurasi Harga vs Price List</text>
+        </g>
+
+        <!-- STEP 2.3 -->
+        <g transform="translate(290, 385)">
+          <rect width="190" height="110" rx="6" fill="#ffffff" stroke="#1E2229" stroke-width="1"/>
+          <rect x="10" y="10" width="45" height="14" rx="2" fill="#FAF8F5" stroke="#1E2229" stroke-width="0.5"/>
+          <text x="32" y="20" text-anchor="middle" class="step-badge">STEP 2.3</text>
+          
+          <text x="95" y="44" text-anchor="middle" class="node-title" fill="#E0532B">Temuan: 3 Deviasi</text>
+          <text x="95" y="65" text-anchor="middle" class="node-desc" font-size="9" fill="#1E2229">#5181: Tanpa otorisasi kredit</text>
+          <text x="95" y="79" text-anchor="middle" class="node-desc" font-size="9" fill="#1E2229">#5419: Dokumen BoL hilang</text>
+          <text x="95" y="93" text-anchor="middle" class="node-desc" font-size="9" fill="#1E2229">#5832: Kesalahan unit price</text>
+        </g>
+
+
+        <!-- STEP 3.1 -->
+        <g transform="translate(540, 70)">
+          <rect width="190" height="100" rx="6" fill="#ffffff" stroke="#1E2229" stroke-width="1"/>
+          <rect x="10" y="10" width="45" height="14" rx="2" fill="#FAF8F5" stroke="#1E2229" stroke-width="0.5"/>
+          <text x="32" y="20" text-anchor="middle" class="step-badge">STEP 3.1</text>
+          
+          <text x="95" y="44" text-anchor="middle" class="node-title">Sample Exception Rate</text>
+          <text x="95" y="66" text-anchor="middle" class="node-title" fill="#E0532B" font-size="12">SER = 3 / 66 = 4,55%</text>
+          <text x="95" y="80" text-anchor="middle" class="node-desc">Tingkat deviasi riil sampel</text>
+        </g>
+
+        <!-- STEP 3.2 -->
+        <g transform="translate(540, 215)">
+          <rect width="190" height="90" rx="6" fill="#ffffff" stroke="#1E2229" stroke-width="1"/>
+          <rect x="10" y="10" width="45" height="14" rx="2" fill="#FAF8F5" stroke="#1E2229" stroke-width="0.5"/>
+          <text x="32" y="20" text-anchor="middle" class="step-badge">STEP 3.2</text>
+          
+          <text x="95" y="40" text-anchor="middle" class="node-title">Hitung Batas Atas (CUER)</text>
+          <text x="95" y="60" text-anchor="middle" class="node-title" fill="#E0532B" font-size="13">CUER = 11,4%</text>
+          <text x="95" y="74" text-anchor="middle" class="node-desc">Pada ARO=5%, n=66, k=3</text>
+        </g>
+
+        <!-- STEP 3.3 -->
+        <g transform="translate(540, 350)">
+          <rect width="190" height="110" rx="6" fill="#ffffff" stroke="#1E2229" stroke-width="1"/>
+          <rect x="10" y="10" width="45" height="14" rx="2" fill="#FAF8F5" stroke="#1E2229" stroke-width="0.5"/>
+          <text x="32" y="20" text-anchor="middle" class="step-badge">STEP 3.3</text>
+          
+          <text x="95" y="44" text-anchor="middle" class="node-title">Evaluasi Klaim Klien</text>
+          <text x="95" y="68" text-anchor="middle" class="node-desc" font-weight="600">Bantahan "Isolated Errors"</text>
+          <text x="95" y="84" text-anchor="middle" class="node-desc">(Sampling Risk memproyeksikan</text>
+          <text x="95" y="96" text-anchor="middle" class="node-desc">populasi)</text>
+        </g>
+
+
+        <!-- KEPUTUSAN (Fase 4 - Box Merah) -->
+        <g transform="translate(790, 70)">
+          <rect width="195" height="115" rx="6" fill="#FFF2ED" stroke="#E0532B" stroke-width="1.8"/>
+          <!-- Label KEPUTUSAN -->
+          <rect x="10" y="10" width="55" height="13" rx="2" fill="#E0532B"/>
+          <text x="37" y="19" text-anchor="middle" font-family="'Geist Mono', monospace" font-size="6.5" font-weight="700" fill="#ffffff">KEPUTUSAN</text>
+          
+          <text x="97" y="45" text-anchor="middle" class="node-title" fill="#A3240D" font-size="14">KONTROL DITOLAK</text>
+          <text x="97" y="66" text-anchor="middle" class="node-desc" font-weight="700" fill="#E0532B">CUER (11,4%) &gt; TER (6,0%)</text>
+          <text x="97" y="84" text-anchor="middle" class="node-desc" font-weight="600">Populasi Tidak Dapat Diterima</text>
+          <text x="97" y="96" text-anchor="middle" class="node-desc">(Unacceptable Internal Control)</text>
+        </g>
+
+        <!-- DAMPAK (Fase 4 - Box Jingga Putus-Putus) -->
+        <g transform="translate(790, 225)">
+          <rect width="195" height="115" rx="6" fill="#ffffff" stroke="#E0532B" stroke-width="1.2" stroke-dasharray="4,3"/>
+          <rect x="10" y="10" width="42" height="13" rx="2" fill="none" stroke="#E0532B" stroke-width="0.8"/>
+          <text x="31" y="19" text-anchor="middle" font-family="'Geist Mono', monospace" font-size="6.5" font-weight="700" fill="#E0532B">DAMPAK</text>
+          
+          <text x="97" y="45" text-anchor="middle" class="node-title">Revisi Matriks Risiko</text>
+          <text x="97" y="70" text-anchor="middle" class="node-desc" font-size="10.5" font-weight="700" fill="#A3240D">CR: Naik (Maksimum)</text>
+          <text x="97" y="86" text-anchor="middle" class="node-desc" font-size="10.5" font-weight="600">PDR: Diturunkan Rendah</text>
+        </g>
+
+        <!-- RESPONS -->
+        <g transform="translate(790, 385)">
+          <rect width="195" height="110" rx="6" fill="#ffffff" stroke="#1E2229" stroke-width="1"/>
+          <rect x="10" y="10" width="42" height="13" rx="2" fill="none" stroke="#1E2229" stroke-width="0.8"/>
+          <text x="31" y="19" text-anchor="middle" font-family="'Geist Mono', monospace" font-size="6.5" font-weight="700" fill="#1E2229">RESPONS</text>
+          
+          <text x="97" y="45" text-anchor="middle" class="node-title" font-size="13">Perluas Pengujian</text>
+          <text x="97" y="68" text-anchor="middle" class="node-desc">&bull; Perluas Uji Saldo (STOB)</text>
+          <text x="97" y="82" text-anchor="middle" class="node-desc">&bull; Konfirmasi Piutang Ekstensif</text>
+          <text x="97" y="96" text-anchor="middle" class="node-desc">&bull; Surat Kelemahan Kontrol</text>
+        </g>
+
+
+        <!-- ==================== LEGEND & COLOPHON (BOTTOM) ==================== -->
+        
+        <line x1="20" y1="695" x2="1060" y2="695" stroke="rgba(30,34,41,0.1)" stroke-width="1"/>
+        
+        <text x="25" y="718" font-family="'Geist', sans-serif" font-weight="750" font-size="9" fill="#1E2229" letter-spacing="0.1em">LEGEND &amp; SIMBOLOGI</text>
+
+        <!-- Legend Items (Flex Horizontal) -->
+        <g transform="translate(205, 706)">
+          <rect width="14" height="14" rx="2" fill="#ffffff" stroke="#1E2229" stroke-width="1"/>
+          <text x="22" y="11" font-family="'Geist', sans-serif" font-size="9" fill="#4B5262">Tahapan Prosedural Audit</text>
+        </g>
+
+        <g transform="translate(395, 706)">
+          <rect width="14" height="14" rx="2" fill="#FFF2ED" stroke="#E0532B" stroke-width="1.2"/>
+          <text x="22" y="11" font-family="'Geist', sans-serif" font-size="9" fill="#4B5262">Focal Decision (Kontrol Ditolak / Kritis)</text>
+        </g>
+
+        <g transform="translate(680, 706)">
+          <line x1="0" y1="7" x2="25" y2="7" stroke="#1E2229" stroke-width="1.2" marker-end="url(#arrow)"/>
+          <text x="32" y="11" font-family="'Geist', sans-serif" font-size="9" fill="#4B5262">Aliran Eksekusi Bertahap</text>
+        </g>
+
+        <g transform="translate(865, 706)">
+          <line x1="0" y1="7" x2="25" y2="7" stroke="#E0532B" stroke-width="1.2" marker-end="url(#arrow-accent)"/>
+          <text x="32" y="11" font-family="'Geist', sans-serif" font-size="9" fill="#4B5262">Dampak Penyesuaian Risiko</text>
+        </g>
+
+      </svg>
+    </div>
+  </div>
+</body>
+</html>

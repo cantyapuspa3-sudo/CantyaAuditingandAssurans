@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3D Interactive Audit Diorama - PT Mitra Utama Niaga (KAP Saudara & Rekan)</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+        }
+        body, html {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: #0a0c10;
+            font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+            color: #e0e6ed;
+        }
+        #webgl-container {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+        /* Top Navigation Bar */
+        #nav-bar {
+            position: absolute;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 10;
+            display: flex;
+            gap: 10px;
+            background: rgba(15, 18, 26, 0.85);
+            backdrop-filter: blur(12px);
+            padding: 8px 16px;
+            border-radius: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+        }
+        .nav-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #a0aec0;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            letter-spacing: 0.5px;
+        }
+        .nav-btn:hover, .nav-btn.active {
+            background: #2b6cb0;
+            color: #ffffff;
+            border-color: #4299e1;
+            box-shadow: 0 0 12px rgba(66, 153, 225, 0.4);
+        }
+        /* Header Title Overlay */
+        #header-overlay {
+            position: absolute;
+            top: 25px;
+            left: 25px;
+            z-index: 10;
+            pointer-events: none;
+        }
+        #header-overlay h1 {
+            font-size: 18px;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            color: #f7fafc;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.8);
+        }
+        #header-overlay p {
+            font-size: 12px;
+            color: #718096;
+            margin-top: 4px;
+        }
+        /* Bottom Instructions */
+        #instructions {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 10;
+            background: rgba(15, 18, 26, 0.7);
+            backdrop-filter: blur(6px);
+            padding: 6px 18px;
+            border-radius: 20px;
+            font-size: 11px;
+            color: #a0aec0;
+            pointer-events: none;
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+        /* Interactive Inspection Modal Panel */
+        #audit-modal {
+            position: absolute;
+            top: 50%;
+            right: 30px;
+            transform: translateY(-50%) scale(0.95);
+            width: 380px;
+            max-height: 85vh;
+            background: rgba(13, 16, 23, 0.94);
+            backdrop-filter: blur(16px);
+            border: 1px solid #e53e3e;
+            border-radius: 12px;
+            padding: 22px;
+            z-index: 20;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.8), 0 0 20px rgba(229, 62, 62, 0.2);
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            overflow-y: auto;
+        }
+        #audit-modal.active {
+            opacity: 1;
+            pointer-events: auto;
+            transform: translateY(-50%) scale(1);
+        }
+        #audit-modal h2 {
+            color: #fc8181;
+            font-size: 16px;
+            border-bottom: 1px solid rgba(252, 129, 129, 0.2);
+            padding-bottom: 10px;
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        #audit-modal .badge {
+            background: #c53030;
+            color: #fff;
+            font-size: 10px;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-weight: 700;
+        }
+        #audit-modal .meta-box {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            padding: 10px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-family: 'Courier New', Courier, monospace;
+            color: #cbd5e0;
+            margin-bottom: 14px;
+            line-height: 1.5;
+        }
+        #audit-modal p {
+            font-size: 12px;
+            line-height: 1.6;
+            color: #a0aec0;
+            margin-bottom: 12px;
+        }
+        #audit-modal .aje-box {
+            background: rgba(49, 130, 206, 0.1);
+            border-left: 3px solid #3182ce;
+            padding: 8px 12px;
+            font-size: 11px;
+            font-family: monospace;
+            color: #63b3ed;
+            margin-bottom: 14px;
+        }
+        #close-modal {
+            background: #2d3748;
+            color: #edf2f7;
+            border: none;
+            padding: 9px;
+            border-radius: 6px;
+            cursor: pointer;
+            width: 100%;
+            font-size: 12px;
+            font-weight: 600;
+            transition: background 0.2s;
+        }
+        #close-modal:hover {
+            background: #4a5568;
+        }
+    </style>
+
+    <!-- External Libraries via CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+</head>
+<body>
+
+    <div id="header-overlay">
+        <h1>Investigasi Audit 3D Diorama</h1>
+        <p>KAP Saudara & Rekan | PT Mitra Utama Niaga (31 Des 2023)</p>
+    </div>
+
+    <!-- Navigasi 4 Zona -->
+    <div id="nav-bar">
+        <button class="nav-btn active" onclick="focusZone(0)">Overview 360°</button>
+        <button class="nav-btn" onclick="focusZone(1)">Zona 1: Operasional & ERP</button>
+        <button class="nav-btn" onclick="focusZone(2)">Zona 2: Tracing Bottom-Up</button>
+        <button class="nav-btn" onclick="focusZone(3)">Zona 3: Kalkulator & AJE</button>
+        <button class="nav-btn" onclick="focusZone(4)">Zona 4: Papan Keputusan</button>
+    </div>
+
+    <div id="instructions">
+        Klik Tombol Zona atau Klik Objek Interaktif (Layar ERP, Surat Jalan, Kalkulator, Papan Konfirmasi)
+    </div>
+
+    <!-- Modal Panel Detail Audit -->
+    <div id="audit-modal">
+        <h2 id="modal-title">TEMUAN AUDIT <span class="badge" id="modal-badge">ANOMALI</span></h2>
+        <div class="meta-box" id="modal-meta">
+            <!-- Dynamic Metadata -->
+        </div>
+        <p id="modal-desc">
+            <!-- Dynamic Description -->
+        </p>
+        <div class="aje-box" id="modal-aje">
+            <!-- Dynamic AJE -->
+        </div>
+        <button id="close-modal">Tutup Inspection Panel</button>
+    </div>
+
+    <div id="webgl-container"></div>
+
+    <script>
+        // --- 1. SETUP SCENE, CAMERA, RENDERER ---
+        const container = document.getElementById('webgl-container');
+        const scene = new THREE.Scene();
+        scene.background = new THREE.Color(0x0a0c10);
+        scene.fog = new THREE.FogExp2(0x0a0c10, 0.04);
+
+        const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 100);
+        camera.position.set(0, 12, 16);
+
+        const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "highPerformance" });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        renderer.shadowMap.enabled = true;
+        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        renderer.toneMappingExposure = 1.0;
+        container.appendChild(renderer.domElement);
+
+        const controls = new THREE.OrbitControls(camera, renderer.domElement);
+        controls.enableDamping = true;
+        controls.dampingFactor = 0.05;
+        controls.maxPolarAngle = Math.PI / 2 - 0.02;
+        controls.minDistance = 3;
+        controls.maxDistance = 25;
+        controls.target.set(0, 1, 0);
+
+        // --- 2. LIGHTING (ATMOSPHERIC SPOTLIGHTS & AMBIENT) ---
+        const ambientLight = new THREE.AmbientLight(0x1a202c, 0.8);
+        scene.add(ambientLight);
+
+        // Main Warm Overhead Room Light
+        const mainLight = new THREE.PointLight(0xfff5e6, 1.2, 30);
+        mainLight.position.set(0, 10, 0);
+        mainLight.castShadow = true;
+        mainLight.shadow.mapSize.width = 2048;
+        mainLight.shadow.mapSize.height = 2048;
+        scene.add(mainLight);
+
+        // Directional Fill Light
+        const dirLight = new THREE.DirectionalLight(0x2b6cb0, 0.4);
+        dirLight.position.set(-10, 12, 10);
+        scene.add(dirLight);
+
+        // --- 3. MATERIALS ---
+        const floorMat = new THREE.MeshStandardMaterial({ color: 0x111318, roughness: 0.7, metalness: 0.1 });
+        const deskMat = new THREE.MeshStandardMaterial({ color: 0x2d1b0e, roughness: 0.6, metalness: 0.1 });
+        const metalMat = new THREE.MeshStandardMaterial({ color: 0x4a5568, metalness: 0.8, roughness: 0.3 });
+        const paperMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.9 });
+        const pinMat = new THREE.MeshStandardMaterial({ color: 0xe53e3e, roughness: 0.2, metalness: 0.5 });
+
+        // --- 4. PROCEDURAL TEXTURES FOR AUDIT ARTIFACTS ---
+        
+        // Dynamic Texture 1: ERP Screen (Zona 1)
+        function createERPTexture() {
+            const canvas = document.createElement('canvas');
+            canvas.width = 512; canvas.height = 256;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#0f172a'; ctx.fillRect(0,0,512,256);
+            ctx.fillStyle = '#1e293b'; ctx.fillRect(0,0,512,35);
+            ctx.fillStyle = '#38bdf8'; ctx.font = 'Bold 14px monospace';
+            ctx.fillText('PT MITRA UTAMA NIAGA - ERP SYSTEM [SALES & AR MODULE]', 15, 22);
+            
+            ctx.fillStyle = '#334155'; ctx.fillRect(15, 45, 482, 25);
+            ctx.fillStyle = '#f8fafc'; ctx.font = '11px sans-serif';
+            ctx.fillText('Faktur ID | Pelanggan | Tanggal | Nilai (Rp) | Status Pengiriman', 20, 62);
+            
+            const rows = [
+                ['INV-23-1103', 'PT Sentosa Abadi', '22/12/23', '600.000.000', 'NO BL (FIKTIF)'],
+                ['INV-23-1104', 'PT Mitra Teknindo', '24/12/23', '224.000.000', 'Harga Overbill'],
+                ['BL-2023-0882', 'PT Eka Perkasa', '28/12/23', '187.500.000', 'Unbilled (Belum Ditagih)'],
+                ['BL-2023-0892', 'PT Bintang Jaya', '30/12/23', '375.000.000', 'Cutoff Error (Jan 24)']
+            ];
+            
+            rows.forEach((r, idx) => {
+                ctx.fillStyle = idx === 0 ? '#ef4444' : '#f1f5f9';
+                ctx.font = '10px monospace';
+                ctx.fillText(`${r} | ${r[1]} | ${r[2]} | ${r[3]} | ${r[4]}`, 20, 95 + (idx * 30));
+            });
+            return new THREE.CanvasTexture(canvas);
+        }
+
+        // Dynamic Texture 2: Shipping Document BL (Zona 2)
+        function createBLTexture() {
+            const canvas = document.createElement('canvas');
+            canvas.width = 256; canvas.height = 320;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#f8fafc'; ctx.fillRect(0,0,256,320);
+            ctx.fillStyle = '#1e293b'; ctx.font = 'Bold 12px sans-serif';
+            ctx.fillText('SURAT JALAN / BILL OF LADING', 20, 30);
+            ctx.font = '10px monospace';
+            ctx.fillText('No: BL-2023-0882', 20, 50);
+            ctx.fillText('Tgl Kirim: 28 Des 2023', 20, 65);
+            ctx.fillText('Penerima: PT Eka Perkasa', 20, 80);
+            ctx.fillRect(20, 95, 216, 2);
+            ctx.fillText('Nilai Barang: Rp 187.500.000', 20, 120);
+            
+            ctx.strokeStyle = '#dc2626'; ctx.lineWidth = 3;
+            ctx.strokeRect(30, 160, 190, 50);
+            ctx.fillStyle = '#dc2626'; ctx.font = 'Bold 16px sans-serif';
+            ctx.fillText('UNBILLED SHIPMENT', 40, 190);
+            return new THREE.CanvasTexture(canvas);
+        }
+
+        // Dynamic Texture 3: Working Paper Schedule C-1 (Zona 3)
+        function createScheduleTexture() {
+            const canvas = document.createElement('canvas');
+            canvas.width = 256; canvas.height = 320;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#fef3c7'; ctx.fillRect(0,0,256,320);
+            ctx.fillStyle = '#78350f'; ctx.font = 'Bold 11px sans-serif';
+            ctx.fillText('KERTAS KERJA: Schedule C-1', 15, 25);
+            ctx.font = '9px monospace';
+            ctx.fillText('Klien: PT Mitra Utama Niaga', 15, 42);
+            ctx.fillText('Uji Keakuratan Harga (Accuracy)', 15, 55);
+            ctx.fillRect(15, 65, 226, 1);
+            
+            ctx.fillText('PT Mitra Teknindo:', 15, 85);
+            ctx.fillText('Faktur INV-23-1104 @ Rp 2.800.000', 15, 100);
+            ctx.fillText('Master Price List @ Rp 2.500.000', 15, 115);
+            ctx.fillStyle = '#dc2626';
+            ctx.fillText('Selisih (Overbill): Rp 24.000.000 @', 15, 135);
+            
+            ctx.fillStyle = '#1e3a8a';
+            ctx.fillText('Tickmarks:', 15, 180);
+            ctx.fillText('@ Recalculated / Recomputed', 15, 195);
+            ctx.fillText('f Footed & Agreed to GL', 15, 210);
+            return new THREE.CanvasTexture(canvas);
+        }
+
+        // Dynamic Texture 4: Positive Confirmation REJECTED (Zona 4)
+        function createConfirmationTexture() {
+            const canvas = document.createElement('canvas');
+            canvas.width = 300; canvas.height = 400;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#ffffff'; ctx.fillRect(0,0,300,400);
+            ctx.fillStyle = '#0f172a'; ctx.font = 'Bold 12px sans-serif';
+            ctx.fillText('SURAT KONFIRMASI PIUTANG POSITIF', 20, 35);
+            ctx.font = '10px sans-serif';
+            ctx.fillText('Kepada: PT Sentosa Abadi', 20, 55);
+            ctx.fillText('Faktur: INV-23-1103 (Rp 600.000.000)', 20, 70);
+            ctx.fillRect(20, 85, 260, 1);
+            
+            ctx.fillText('Jawaban Konfirmasi:', 20, 110);
+            ctx.fillStyle = '#dc2626'; ctx.font = 'Bold 11px sans-serif';
+            ctx.fillText('[ X ] SALDO TIDAK SESUAI', 20, 130);
+            ctx.font = 'Italic 10px sans-serif'; ctx.fillStyle = '#3
